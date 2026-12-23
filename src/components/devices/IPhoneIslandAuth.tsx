@@ -1,5 +1,5 @@
 import { useI18n } from '../../i18n/I18nProvider'
-import JellyAvatar from '../../jelly/JellyAvatar'
+import OrbitAvatar from '../../avatar/OrbitAvatar'
 import { AUTH_COMMAND, type AuthPhase } from '../mac/macChats'
 import './IPhoneIslandAuth.css'
 
@@ -16,12 +16,12 @@ export function IslandAuthCard({ phase, onAllow, onDeny }: Props) {
   return (
     <div className="island-auth">
       <div className="island-auth__head">
-        <img src="/brand-jellyfish-white.png" alt="" width={20} height={20} className="island-auth__logo" />
+        <img src="/atolla-nav-mark.png" alt="" width={20} height={20} className="island-auth__logo" />
         <span className="island-auth__app">Atolla</span>
         <span className="island-auth__risk">{t('auth.risk')}</span>
       </div>
       <div className="island-auth__agent">
-        <JellyAvatar color="red" size={30} state="alert" />
+        <OrbitAvatar role="nova" size={30} state="waiting" />
         <div>
           <strong>{t('agent.team.fullstack')}</strong>
           <span>{t('auth.islandSubtitle')}</span>
@@ -48,7 +48,7 @@ export function IslandAuthResult({ phase }: { phase: AuthPhase }) {
   const ok = phase === 'approved'
   return (
     <div className={`island-result ${ok ? 'is-ok' : 'is-denied'}`}>
-      <JellyAvatar color="red" size={24} state={ok ? 'coding' : 'error'} />
+      <OrbitAvatar role="nova" size={24} state={ok ? 'working' : 'error'} />
       <span className="island-result__title">{t('agent.team.fullstack')}</span>
       <span className="island-result__badge">{ok ? t('auth.safeDone') : t('auth.blocked')}</span>
     </div>

@@ -1,0 +1,30 @@
+/* OrbitAvatar 容器样式，配合 public/atolla-avatars/orbit.css 使用 */
+.atolla-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--size, 32px);
+  height: var(--size, 32px);
+  vertical-align: middle;
+  line-height: 0;
+  overflow: visible;
+  user-select: none;
+}
+
+.atolla-avatar .orbit {
+  width: 100%;
+  height: 100%;
+}
+
+.atolla-avatar__fallback {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.atolla-avatar.is-hero-glow {
+  filter: drop-shadow(0 16px 42px var(--avatar-glow, rgba(142, 110, 255, 0.36)));
+}

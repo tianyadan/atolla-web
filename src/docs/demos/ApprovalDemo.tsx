@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import JellyAvatar from '../../jelly/JellyAvatar'
+import OrbitAvatar from '../../avatar/OrbitAvatar'
 import { DemoFrame, ReplayButton, Seg } from './shared'
 import { useInView, useZh } from './hooks'
 
@@ -129,7 +129,7 @@ function ApprovalStage({ sc, zh }: { sc: Scenario; zh: boolean }) {
             <div className="ap-term__bar">
               <span className="eh-dots" aria-hidden="true"><i /><i /><i /></span>
               <span>Atolla — {zh ? '对话' : 'chat'}</span>
-              <JellyAvatar color="sky" size={18} state={final === 'review' ? 'alert' : final === 'deny' ? 'error' : final === 'allow' ? 'celebrate' : 'coding'} />
+              <OrbitAvatar color="sky" size={18} state={final === 'review' ? 'waiting' : final === 'deny' ? 'error' : final === 'allow' ? 'success' : 'working'} />
             </div>
             <div className="ap-term__body">
               {termLines.map((l, i) => (
@@ -143,7 +143,7 @@ function ApprovalStage({ sc, zh }: { sc: Scenario; zh: boolean }) {
               {islandOpen ? (
                 <div className="ap-island__body">
                   <div className="ap-island__head">
-                    <JellyAvatar color="sky" size={20} state="alert" />
+                    <OrbitAvatar color="sky" size={20} state="alert" />
                     <span>{zh ? '沈清禾 请求执行' : 'Shen requests'}</span>
                     <em>{zh ? '待审批' : 'Approval'}</em>
                   </div>

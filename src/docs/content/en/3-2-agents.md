@@ -1,6 +1,6 @@
 ## Overview
 
-An agent = **a local AI engine** + name, role, pixel-jellyfish avatar, workspace, permission policy and skills. Start from a Talent Market template or define everything yourself. Try it live:
+An agent = **a local AI engine** + name, role, animated Atolla Family avatar, workspace, permission policy and skills. Start from a Talent Market template or define everything yourself. Try it live:
 
 <!-- demo:agent-studio -->
 
@@ -11,7 +11,7 @@ Open the Talent Market
         ↓
 Pick a template or go custom
         ↓
-Choose engine + jellyfish color + workspace
+Choose engine + Atolla Family skin + workspace
         ↓
 Write persona, permission policy and starter skills
         ↓
@@ -32,16 +32,19 @@ The Talent Market ships six official templates:
 > [!NOTE]
 > Templates are a starting point; they don't grant external tools or accounts. The engine must be installed and signed in. New agents can stay ungrouped.
 
-## The pixel jellyfish
+## Atolla Family animated identities
 
-Every agent has a pixel jellyfish whose **color is saved at creation** (12 colors). Its motion and status light reflect what it's doing:
+Every agent carries an **Atolla Family fluid glass-ribbon identity** (default **Orbit 2.0**, **16 skins** in total). Powered by a shared Canvas 2D engine with specular glass reflections, eye tracking and 8 live states:
 
 | State | Look |
 | --- | --- |
-| Running | Soft orange glow |
-| Idle, nothing unread | Soft green glow |
-| Finished, unread | Blue glow |
-| Error, unread | Error state |
+| Working / Running | Soft amber indicator + brisk ribbon flow |
+| Thinking | Side-to-side gaze sweep + gentle pulse |
+| Replying | Focused high-frequency pulse |
+| Waiting / Approval | Soft amber hold awaiting decision |
+| Finished, unread | Blue glow / success state |
+| Error, unread | Shake + tear error expression |
+| Idle | Soft green indicator, calm float |
 
 Priority across the UI: **error > waiting for approval > running > finished unread > idle**.
 

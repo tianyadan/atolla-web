@@ -8,7 +8,7 @@ import AvatarShowcase from './components/AvatarShowcase'
 import EnginesSection from './components/EnginesSection'
 import GitHubMark, { GITHUB_REPO_URL } from './components/GitHubMark'
 import { MacDownloadButton, PlatformNote } from './components/Download'
-import HeroJelly from './components/HeroJelly'
+import HeroOrbit from './components/HeroOrbit'
 import ParallaxSection from './components/ParallaxSection'
 import SiteFooter from './components/SiteFooter'
 import SiteNav from './components/SiteNav'
@@ -25,7 +25,7 @@ export default function App() {
     <div className={`page ${fading ? 'is-locale-fading' : ''}`} id="top">
       <div className="page__aurora" aria-hidden="true">
         <Aurora
-          colorStops={['#0a3a4a', '#1a6b7a', '#0d4f5c']}
+          colorStops={['#151a36', '#3d3094', '#1d4f80']}
           amplitude={0.6}
           blend={0.55}
           speed={0.5}
@@ -81,7 +81,7 @@ export default function App() {
             </div>
             <PlatformNote />
           </div>
-          <HeroJelly size={148} />
+          <HeroOrbit size={208} />
         </div>
       </section>
 

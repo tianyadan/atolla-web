@@ -1,7 +1,6 @@
 import { translate } from '../../i18n/dictionaries'
 import type { Locale } from '../../i18n/types'
-import type { JellyColor } from '../../jelly/colors'
-import type { JellyState } from '../../jelly/jellySprite'
+import type { AvatarRole, AvatarState } from '../../avatar/model'
 
 export type MacChatStatusKey = 'active' | 'done'
 
@@ -10,7 +9,7 @@ export type MacChatItem = {
   titleKey: string
   teamKey: string
   statusKey: MacChatStatusKey
-  color: JellyColor
+  color: AvatarRole
   group: 'today' | 'week'
 }
 
@@ -20,7 +19,7 @@ export const MAC_CHATS: MacChatItem[] = [
     titleKey: 'mac.chat.opt',
     teamKey: 'mac.team.fullstack',
     statusKey: 'active',
-    color: 'red',
+    color: 'nova',
     group: 'today',
   },
   {
@@ -28,7 +27,7 @@ export const MAC_CHATS: MacChatItem[] = [
     titleKey: 'mac.chat.bug',
     teamKey: 'mac.team.dev',
     statusKey: 'done',
-    color: 'purple',
+    color: 'orbit',
     group: 'week',
   },
   {
@@ -36,7 +35,7 @@ export const MAC_CHATS: MacChatItem[] = [
     titleKey: 'mac.chat.mobile',
     teamKey: 'mac.team.product',
     statusKey: 'done',
-    color: 'blue',
+    color: 'echo',
     group: 'week',
   },
 ]
@@ -45,9 +44,9 @@ export const AUTH_COMMAND = '/workspace/project/collect_data/fetch_metrics.py'
 
 export type AuthPhase = 'idle' | 'pending' | 'approved' | 'denied'
 
-export function jellyForAuth(phase: AuthPhase): JellyState {
-  if (phase === 'pending') return 'alert'
-  if (phase === 'approved') return 'coding'
+export function avatarStateForAuth(phase: AuthPhase): AvatarState {
+  if (phase === 'pending') return 'waiting'
+  if (phase === 'approved') return 'working'
   if (phase === 'denied') return 'error'
   return 'idle'
 }

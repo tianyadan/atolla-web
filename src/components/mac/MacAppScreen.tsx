@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useI18n } from '../../i18n/I18nProvider'
-import JellyAvatar from '../../jelly/JellyAvatar'
-import type { JellyState } from '../../jelly/jellySprite'
+import OrbitAvatar from '../../avatar/OrbitAvatar'
+import type { AvatarState } from '../../avatar/model'
 import {
   AUTH_COMMAND,
   MAC_CHATS,
@@ -18,7 +18,7 @@ export type MacAppScreenProps = {
   onAllow?: () => void
   onDeny?: () => void
   /** 覆盖头像状态（授权演示时） */
-  jellyState?: JellyState
+  avatarStateOverride?: AvatarState
   className?: string
 }
 
@@ -37,7 +37,7 @@ export default function MacAppScreen({
   authPhase = 'idle',
   onAllow,
   onDeny,
-  jellyState,
+  avatarStateOverride,
   className = '',
 }: MacAppScreenProps) {
   const { t, locale } = useI18n()
@@ -54,8 +54,8 @@ export default function MacAppScreen({
     [chatId],
   )
 
-  const avatarState: JellyState =
-    jellyState ?? (authPhase !== 'idle' ? (authPhase === 'pending' ? 'alert' : authPhase === 'approved' ? 'coding' : authPhase === 'denied' ? 'error' : 'idle') : busy ? 'typing' : 'idle')
+  const avatarState: AvatarState =
+    avatarStateOverride ?? (authPhase !== 'idle' ? (authPhase === 'pending' ? 'waiting' : authPhase === 'approved' ? 'working' : authPhase === 'denied' ? 'error' : 'idle') : busy ? 'replying' : 'idle')
 
   useEffect(() => {
     setFeed(baseFeed(t))
@@ -246,7 +246,7 @@ export default function MacAppScreen({
       <main className="mac-app__main">
         <header className="mac-app__main-head">
           <div className="mac-app__identity">
-            <JellyAvatar color={chat.color} size={28} state={avatarState} />
+            <OrbitAvatar color={chat.color} size={28} state={avatarState} />
             <strong>{t(chat.teamKey)}</strong>
             <span className="mac-app__pill mac-app__pill--engine">Codex</span>
             <span className={`mac-app__pill mac-app__pill--busy ${busy ? 'is-on' : ''}`}>
@@ -276,7 +276,7 @@ export default function MacAppScreen({
               return (
                 <article key={item.id} className="mac-app__msg mac-app__msg--agent">
                   <div className="mac-app__msg-meta">
-                    <JellyAvatar color={chat.color} size={22} state={avatarState} />
+                    <OrbitAvatar color={chat.color} size={22} state={avatarState} />
                     <span>{t('mac.running')}</span>
                   </div>
                   <p>
@@ -303,7 +303,7 @@ export default function MacAppScreen({
               return (
                 <article key={item.id} className="mac-app__msg mac-app__msg--agent">
                   <div className="mac-app__msg-meta">
-                    <JellyAvatar color={chat.color} size={22} state={avatarState} />
+                    <OrbitAvatar color={chat.color} size={22} state={avatarState} />
                     <strong>{t(chat.teamKey)}</strong>
                     <button type="button" className="mac-app__copy">
                       {t('mac.copy')}
@@ -317,7 +317,7 @@ export default function MacAppScreen({
             if (item.kind === 'working') {
               return (
                 <div key={item.id} className="mac-app__working">
-                  <JellyAvatar color={chat.color} size={22} state={avatarState === 'idle' ? 'typing' : avatarState} />
+                  <OrbitAvatar color={chat.color} size={22} state={avatarState === 'idle' ? 'typing' : avatarState} />
                   <div>
                     <p>
                       {t('mac.working')}
@@ -448,7 +448,7 @@ function ChatRow({
         className={`mac-app__chat ${selected ? 'is-selected' : ''}`}
         onClick={onSelect}
       >
-        <JellyAvatar color={item.color} size={26} state="idle" />
+        <OrbitAvatar color={item.color} size={26} state="idle" />
         <span className="mac-app__chat-body">
           <span className="mac-app__chat-title">{t(item.titleKey)}</span>
           <span className="mac-app__chat-status">

@@ -1,24 +1,20 @@
 import { useEffect, useState } from 'react'
-import JellyAvatar from '../../jelly/JellyAvatar'
-import { JELLY_COLORS, type JellyColor } from '../../jelly/colors'
-import type { JellyState } from '../../jelly/jellySprite'
+import OrbitAvatar from '../../avatar/OrbitAvatar'
+import { AVATAR_META, AVATAR_ROLES, type AvatarRole, type AvatarState } from '../../avatar/model'
 import { DemoFrame, EngineMark } from './shared'
 import { ENGINE_META, useZh, type EngineId } from './hooks'
 
 /** 人才市场预制岗位（与产品 talent_market 模板一致） */
 const ROLES = [
-  { id: 'product_manager', name: '林晓晴', en: 'Lin Xiaoqing', zh: '产品经理', enTitle: 'Product Manager', color: 'purple', engine: 'claude' },
-  { id: 'frontend_engineer', name: '沈清禾', en: 'Shen Qinghe', zh: '前端工程师', enTitle: 'Frontend Engineer', color: 'sky', engine: 'cursor' },
-  { id: 'java_backend', name: '陈思语', en: 'Chen Siyu', zh: 'Java 后端程序员', enTitle: 'Java Backend', color: 'orange', engine: 'codex' },
-  { id: 'go_backend', name: '陆景行', en: 'Lu Jingxing', zh: 'Go 后端程序员', enTitle: 'Go Backend', color: 'cyan', engine: 'codex' },
-  { id: 'fullstack', name: '苏晚舟', en: 'Su Wanzhou', zh: '全栈开发工程师', enTitle: 'Full-stack Engineer', color: 'green', engine: 'claude' },
-  { id: 'ops_engineer', name: '韩予澈', en: 'Han Yuche', zh: '运维工程师', enTitle: 'Ops Engineer', color: 'coral', engine: 'codex' },
+  { id: 'product_manager', name: '林晓晴', en: 'Lin Xiaoqing', zh: '产品经理', enTitle: 'Product Manager', color: 'orbit', engine: 'claude' },
+  { id: 'frontend_engineer', name: '沈清禾', en: 'Shen Qinghe', zh: '前端工程师', enTitle: 'Frontend Engineer', color: 'dream', engine: 'cursor' },
+  { id: 'java_backend', name: '陈思语', en: 'Chen Siyu', zh: 'Java 后端程序员', enTitle: 'Java Backend', color: 'spark', engine: 'codex' },
+  { id: 'go_backend', name: '陆景行', en: 'Lu Jingxing', zh: 'Go 后端程序员', enTitle: 'Go Backend', color: 'tide', engine: 'codex' },
+  { id: 'fullstack', name: '苏晚舟', en: 'Su Wanzhou', zh: '全栈开发工程师', enTitle: 'Full-stack Engineer', color: 'prism', engine: 'claude' },
+  { id: 'ops_engineer', name: '韩予澈', en: 'Han Yuche', zh: '运维工程师', enTitle: 'Ops Engineer', color: 'ember', engine: 'codex' },
 ] as const
 
-const SWATCH: Record<JellyColor, string> = {
-  orange: '#f59e0b', yellow: '#eab308', blue: '#3b82f6', green: '#22c55e', purple: '#a855f7', red: '#ef4444',
-  cyan: '#06b6d4', teal: '#14b8a6', pink: '#ec4899', lime: '#84cc16', coral: '#fb7185', sky: '#38bdf8',
-}
+const SWATCH: Record<AvatarRole, string> = Object.fromEntries(AVATAR_ROLES.map((r) => [r, AVATAR_META[r].accent])) as Record<AvatarRole, string>
 
 type Perm = 'write' | 'network' | 'delete' | 'restrict'
 type Skill = 'browser' | 'database' | 'server'
@@ -40,21 +36,21 @@ export default function AgentStudioDemo() {
   const zh = useZh()
   const [roleIdx, setRoleIdx] = useState(1)
   const role = ROLES[roleIdx]
-  const [color, setColor] = useState<JellyColor>(role.color)
+  const [color, setColor] = useState<AvatarRole>(role.color)
   const [engine, setEngine] = useState<EngineId>(role.engine)
   const [perms, setPerms] = useState<Record<Perm, boolean>>({ write: true, network: false, delete: false, restrict: true })
   const [skills, setSkills] = useState<Record<Skill, boolean>>({ browser: true, database: false, server: false })
-  const [mood, setMood] = useState<JellyState>('idle')
+  const [mood, setMood] = useState<AvatarState>('idle')
   const [pulse, setPulse] = useState(0)
 
-  // 每次修改让水母庆祝一下，再回到待命
+  // 每次修改让角色反馈成功态，再回到待命
   useEffect(() => {
     if (!pulse) return undefined
     const id = window.setTimeout(() => setMood('idle'), 1300)
     return () => window.clearTimeout(id)
   }, [pulse])
   const bump = () => {
-    setMood('celebrate')
+    setMood('success')
     setPulse((p) => p + 1)
   }
 
@@ -110,9 +106,9 @@ export default function AgentStudioDemo() {
             </div>
           </div>
           <div className="as-field">
-            <span className="as-label">{zh ? '像素水母颜色' : 'Jellyfish color'}</span>
+            <span className="as-label">{zh ? 'Atolla Family 形象' : 'Atolla Family skin'}</span>
             <div className="as-swatches">
-              {JELLY_COLORS.map((c) => (
+              {AVATAR_ROLES.map((c) => (
                 <button
                   type="button"
                   key={c}
@@ -154,7 +150,7 @@ export default function AgentStudioDemo() {
           <div className="as-card" style={{ ['--sw' as string]: SWATCH[color] }}>
             <div className="as-card__glow" aria-hidden="true" />
             <div className="as-card__top">
-              <JellyAvatar color={color} size={64} state={mood} />
+              <OrbitAvatar role={color} size={68} state={mood} glow />
               <div>
                 <p className="as-card__name">{zh ? role.name : role.en}</p>
                 <p className="as-card__title">{zh ? role.zh : role.enTitle}</p>

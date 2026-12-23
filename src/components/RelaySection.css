@@ -12,19 +12,19 @@
 .relay__node strong { font-size: 0.95rem; font-weight: 600; color: #fff; }
 .relay__node small { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.75rem; color: var(--ink-muted); }
 .relay__node--hub .relay__icon {
-  width: 88px; height: 88px; border-radius: 26px; color: #6ee7f0;
-  background: radial-gradient(circle at 50% 30%, rgba(46, 196, 214, 0.22), rgba(46, 196, 214, 0.05));
-  border-color: rgba(110, 231, 240, 0.4);
-  box-shadow: 0 0 40px rgba(46, 196, 214, 0.18);
+  width: 88px; height: 88px; border-radius: 26px; color: #8ea7ff;
+  background: radial-gradient(circle at 50% 30%, rgba(142, 167, 255, 0.22), rgba(142, 167, 255, 0.05));
+  border-color: rgba(142, 167, 255, 0.4);
+  box-shadow: 0 0 40px rgba(142, 167, 255, 0.18);
 }
 .relay__wire {
   position: relative; height: 2px; margin-bottom: 2.6rem;
-  background: linear-gradient(90deg, rgba(110,231,240,0.08), rgba(110,231,240,0.45), rgba(110,231,240,0.08));
+  background: linear-gradient(90deg, rgba(142,167,255,0.08), rgba(142,167,255,0.48), rgba(142,167,255,0.08));
   overflow: hidden; border-radius: 2px;
 }
 .relay__wire i {
   position: absolute; top: -2px; left: -10%; width: 6px; height: 6px; border-radius: 50%;
-  background: #6ee7f0; box-shadow: 0 0 10px #6ee7f0;
+  background: #8ea7ff; box-shadow: 0 0 10px #8ea7ff;
   animation: relay-packet 2.4s linear infinite;
 }
 .relay__wire i:nth-child(2) { animation-delay: 1.2s; }
@@ -42,7 +42,7 @@
 }
 .relay__num {
   flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
-  font-size: 0.8rem; font-weight: 700; color: #05080f; background: #6ee7f0;
+  font-size: 0.8rem; font-weight: 700; color: #0d0e10; background: #8ea7ff;
 }
 .relay__steps strong { display: block; font-size: 0.98rem; color: #fff; margin-bottom: 0.25rem; }
 .relay__steps p { margin: 0; font-size: 0.86rem; line-height: 1.6; color: var(--ink-muted); }

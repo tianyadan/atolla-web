@@ -1,13 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useI18n } from '../../i18n/I18nProvider'
-import JellyAvatar from '../../jelly/JellyAvatar'
-import { prefersReducedMotion } from '../../jelly/jellySprite'
+import OrbitAvatar from '../../avatar/OrbitAvatar'
+import { prefersReducedMotion } from '../../avatar/model'
 import MacBookFrame from '../mac/MacBookFrame'
 import './MacIsland.css'
 
 /**
  * Mac 灵动岛演示：严格对应 Atolla-beta macos/AtollaIsland 的真实行为——
- * 收起态 = 刘海宽黑色主岛 + 右侧状态角标（水母/图标 + 事件数）；
+ * 支持刘海屏与药丸屏（空态 110×36 纯黑小岛无 logo；展开 260px 连续圆角框）；
  * 点击主岛弹簧展开（宽 +120、最多 3 行事件）；点击角标先并入再展开；
  * 优先级 报错 > 命令审批 > 运行中 > 已完成；无事件时只剩刘海。
  */
@@ -15,6 +15,7 @@ import './MacIsland.css'
 type Kind = 'idle' | 'running' | 'approval' | 'error' | 'completed'
 type EventKind = Exclude<Kind, 'idle'>
 type Phase = 'collapsed' | 'merging' | 'expanded'
+type DisplayMode = 'notch' | 'pill'
 type Row = { kind: EventKind; name: string; color: string; sub: string; status: string }
 
 const KINDS: Kind[] = ['idle', 'running', 'approval', 'error', 'completed']
@@ -49,7 +50,7 @@ function rowsFor(kind: Kind, zh: boolean, tick: number): Row[] {
   const luRow: Row = {
     kind: 'running',
     name: lu,
-    color: 'purple',
+    color: 'orbit',
     sub: `${be} · ${dur(48 + tick, zh)} · ${zh ? '运行中' : 'Running'}`,
     status: running,
   }
@@ -61,7 +62,7 @@ function rowsFor(kind: Kind, zh: boolean, tick: number): Row[] {
         {
           kind: 'running',
           name: shen,
-          color: 'cyan',
+          color: 'echo',
           sub: `${fe} · ${dur(134 + tick, zh)} · ${zh ? '2/4 实现登录表单' : '2/4 Build login form'}`,
           status: '45%',
         },
@@ -69,7 +70,7 @@ function rowsFor(kind: Kind, zh: boolean, tick: number): Row[] {
       ]
     case 'approval':
       return [
-        { kind: 'approval', name: shen, color: 'cyan', sub: `${fe} · npm install zod`, status: zh ? '待命令审批' : 'Needs approval' },
+        { kind: 'approval', name: shen, color: 'echo', sub: `${fe} · npm install zod`, status: zh ? '待命令审批' : 'Needs approval' },
         luRow,
       ]
     case 'error':
@@ -77,7 +78,7 @@ function rowsFor(kind: Kind, zh: boolean, tick: number): Row[] {
         {
           kind: 'error',
           name: han,
-          color: 'coral',
+          color: 'nova',
           sub: `${qa} · ${dur(65, zh)} · 14:20 · ${zh ? '测试未通过' : 'tests failed'}`,
           status: zh ? '任务报错' : 'Failed',
         },
@@ -85,7 +86,7 @@ function rowsFor(kind: Kind, zh: boolean, tick: number): Row[] {
       ]
     case 'completed':
       return [
-        { kind: 'completed', name: shen, color: 'cyan', sub: `${fe} · ${dur(188, zh)} · 14:32`, status: zh ? '任务完成' : 'Done' },
+        { kind: 'completed', name: shen, color: 'echo', sub: `${fe} · ${dur(188, zh)} · 14:32`, status: zh ? '任务完成' : 'Done' },
         luRow,
       ]
   }
@@ -203,27 +204,41 @@ function Desktop({ compact, zh }: { compact: boolean; zh: boolean }) {
 }
 
 function Island({
+  mode,
   kind,
   phase,
   rows,
   zh,
+  bouncing,
   onToggle,
 }: {
+  mode: DisplayMode
   kind: Kind
   phase: Phase
   rows: Row[]
   zh: boolean
+  bouncing: boolean
   onToggle: () => void
 }) {
-  const expanded = phase === 'expanded'
+  const expanded = phase === 'expanded' && !(mode === 'pill' && rows.length === 0)
   const top = rows[0]
   const listH = rows.length ? rows.length * 40 + 8 : 58
+  const pillH = rows.length <= 1 ? 68 : rows.length === 2 ? 90 : 112
+  const pillR = rows.length <= 1 ? 22 : rows.length === 2 ? 20 : 19
+  const islandStyle =
+    mode === 'pill'
+      ? expanded
+        ? { width: 260, height: pillH, borderRadius: pillR }
+        : top
+          ? { width: 138, height: 36, borderRadius: 18 }
+          : { width: 110, height: 36, borderRadius: 18 }
+      : { height: expanded ? 29 + listH : undefined }
   return (
-    <div className={`mi-island-wrap is-${phase} is-${kind}`}>
+    <div className={`mi-island-wrap is-mode-${mode} is-${phase} is-${kind} ${bouncing ? 'is-bouncing' : ''}`}>
       <button
         type="button"
         className="mi-island"
-        style={{ height: expanded ? 29 + listH : undefined }}
+        style={islandStyle}
         onClick={onToggle}
         aria-expanded={expanded}
         aria-label={zh ? 'Atolla 灵动岛' : 'Atolla island'}
@@ -231,6 +246,15 @@ function Island({
         <span className="mi-flare mi-flare--l" />
         <span className="mi-flare mi-flare--r" />
         <span className="mi-island__clip">
+        {mode === 'pill' && !expanded && top && (
+          <span className={`mi-pill-inline mi-c--${top.kind}`} aria-hidden="true">
+            <span className="mi-pill-inline__avatar">
+              {top.kind === 'running' ? <OrbitAvatar role={top.color} size={18} state="working" /> : <StatusSymbol kind={top.kind} size={16} />}
+            </span>
+            <span className="mi-pill-inline__label">{top.name}</span>
+            <em className="mi-pill-inline__count">{rows.length}</em>
+          </span>
+        )}
         <span className="mi-island__content">
           <span className="mi-island__head">
             <span className="mi-x">×</span>
@@ -249,7 +273,7 @@ function Island({
               rows.map((r, i) => (
                 <span className="mi-row" key={`${r.kind}-${i}`} style={{ transitionDelay: expanded ? `${180 + i * 70}ms` : '0ms' }}>
                   <span className="mi-row__icon">
-                    {r.kind === 'running' ? <JellyAvatar color={r.color} size={22} state="working" /> : <StatusSymbol kind={r.kind} size={22} />}
+                    {r.kind === 'running' ? <OrbitAvatar role={r.color} size={22} state="working" /> : <StatusSymbol kind={r.kind} size={22} />}
                   </span>
                   <span className="mi-row__text">
                     <b>{r.name}</b>
@@ -263,9 +287,9 @@ function Island({
         </span>
         </span>
       </button>
-      {top && (
+      {top && mode === 'notch' && (
         <span className={`mi-badge mi-c--${top.kind}`} aria-hidden="true">
-          {top.kind === 'running' ? <JellyAvatar color={top.color} size={12} state="working" /> : <StatusSymbol kind={top.kind} size={11} />}
+          {top.kind === 'running' ? <OrbitAvatar role={top.color} size={13} state="working" /> : <StatusSymbol kind={top.kind} size={11} />}
           <em>{rows.length}</em>
         </span>
       )}
@@ -282,7 +306,9 @@ export default function MacIslandSection() {
   const [closeScale, setCloseScale] = useState(1)
   const [inView, setInView] = useState(false)
   const [reduced] = useState(() => prefersReducedMotion())
-  const [stepIdx, setStepIdx] = useState(0)
+  const [mode, setMode] = useState<DisplayMode>('notch')
+  const [bouncing, setBouncing] = useState(false)
+  const [stepIdx, setStepIdx] = useState(3)
   const [manual, setManual] = useState<{ kind: Kind; phase: Phase } | null>(() =>
     prefersReducedMotion() ? { kind: 'running', phase: 'expanded' } : null,
   )
@@ -347,11 +373,16 @@ export default function MacIslandSection() {
 
   const pick = (k: Kind) => setManual({ kind: k, phase: k === 'idle' ? 'collapsed' : 'merging' })
   const toggle = () => {
+    if (mode === 'pill' && rows.length === 0) {
+      setBouncing(true)
+      window.setTimeout(() => setBouncing(false), 380)
+      return
+    }
     if (phase === 'expanded') setManual({ kind, phase: 'collapsed' })
     else setManual({ kind, phase: 'expanded' })
   }
 
-  const island = <Island kind={kind} phase={phase} rows={rows} zh={zh} onToggle={toggle} />
+  const island = <Island mode={mode} kind={kind} phase={phase} rows={rows} zh={zh} bouncing={bouncing} onToggle={toggle} />
   const points = [1, 2, 3].map((n) => ({ title: t(`island.point${n}.title`), body: t(`island.point${n}.body`) }))
 
   return (
@@ -375,6 +406,14 @@ export default function MacIslandSection() {
       </div>
 
       <div className="mac-island__controls">
+        <div className="mi-mode-switch" role="group" aria-label={zh ? '灵动岛显示模式' : 'Island display mode'}>
+          <button type="button" className={mode === 'notch' ? 'is-on' : undefined} onClick={() => setMode('notch')}>
+            {t('island.mode.notch')}
+          </button>
+          <button type="button" className={mode === 'pill' ? 'is-on' : undefined} onClick={() => setMode('pill')}>
+            {t('island.mode.pill')}
+          </button>
+        </div>
         <div className="mi-pills" role="group" aria-label={t('island.pillsLabel')}>
           {KINDS.map((k) => (
             <button key={k} type="button" className={`mi-pill ${k === kind ? 'is-on' : ''}`} aria-pressed={k === kind} onClick={() => pick(k)}>

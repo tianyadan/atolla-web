@@ -108,7 +108,7 @@ export default function IPhoneFrame({
               ) : islandExpanded ? (
                 <div className="iphone__island-note">
                   <img
-                    src="/brand-jellyfish-white.png"
+                    src="/atolla-nav-mark.png"
                     alt=""
                     width={16}
                     height={16}

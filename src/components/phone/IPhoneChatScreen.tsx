@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '../../i18n/I18nProvider'
-import JellyAvatar from '../../jelly/JellyAvatar'
-import { prefersReducedMotion } from '../../jelly/jellySprite'
+import OrbitAvatar from '../../avatar/OrbitAvatar'
+import { prefersReducedMotion } from '../../avatar/model'
 import AgentDrawer from './AgentDrawer'
 import {
   AGENTS,
@@ -228,7 +228,7 @@ export default function IPhoneChatScreen() {
   }, [demoActive, reduced, demoReply])
 
   /**
-   * 回复节奏：先出回复卡（水母 typing 帧）→ 短暂原地打字态 → 再逐字打出正文。
+   * 回复节奏：先出回复卡（Orbit replying 态）→ 短暂原地打字态 → 再逐字打出正文。
    */
   const typeAgentReply = (replyText: string, forAgentId: string, withCommand?: string) => {
     setBusy(true)
@@ -306,7 +306,7 @@ export default function IPhoneChatScreen() {
     // 用户气泡立刻出现在右侧
     setFeed((prev) => [...prev, { kind: 'user', id: `user-${Date.now()}`, text }])
     const reply = pickReply(text, locale)
-    // 稍后再切水母 typing → 打字回复
+    // 稍后再切头像 replying → 打字回复
     schedule(() => {
       typeAgentReply(reply.text, agentId, reply.withCommand)
     }, 260)
@@ -395,10 +395,10 @@ export default function IPhoneChatScreen() {
             >
               <div className="iphone-chat__bubble-head">
                 <div className="iphone-chat__who">
-                  <JellyAvatar
+                  <OrbitAvatar
                     color={who.color}
                     size={22}
-                    state={item.typing ? 'typing' : 'idle'}
+                    state={item.typing ? 'replying' : 'idle'}
                   />
                   <span className="iphone-chat__who-name">{agentName(item.agentId, locale)}</span>
                 </div>

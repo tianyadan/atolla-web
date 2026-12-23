@@ -1,13 +1,13 @@
 import { translate } from '../../i18n/dictionaries'
 import type { Locale } from '../../i18n/types'
-import type { JellyColor } from '../../jelly/colors'
+import type { AvatarRole } from '../../avatar/model'
 
 export type EngineId = 'Cursor' | 'Codex' | 'Claude'
 
 export type Agent = {
   id: string
   nameKey: string
-  color: JellyColor
+  color: AvatarRole
   engine: EngineId
   groupId: string
   badge?: string
@@ -30,7 +30,7 @@ export const AGENTS: Record<string, Agent> = {
   'front-xiaoshuai': {
     id: 'front-xiaoshuai',
     nameKey: 'agent.front-xiaoshuai',
-    color: 'green',
+    color: 'prism',
     engine: 'Claude',
     groupId: 'intel',
     badge: '∞',
@@ -38,49 +38,49 @@ export const AGENTS: Record<string, Agent> = {
   'fin-b': {
     id: 'fin-b',
     nameKey: 'agent.fin-b',
-    color: 'orange',
+    color: 'spark',
     engine: 'Codex',
     groupId: 'finance',
   },
   'fin-c': {
     id: 'fin-c',
     nameKey: 'agent.fin-c',
-    color: 'purple',
+    color: 'orbit',
     engine: 'Cursor',
     groupId: 'finance',
   },
   'fin-full': {
     id: 'fin-full',
     nameKey: 'agent.fin-full',
-    color: 'sky',
+    color: 'dream',
     engine: 'Claude',
     groupId: 'finance',
   },
   'fullstack-c': {
     id: 'fullstack-c',
     nameKey: 'agent.fullstack-c',
-    color: 'red',
+    color: 'nova',
     engine: 'Codex',
     groupId: 'tms',
   },
   'fullstack-a': {
     id: 'fullstack-a',
     nameKey: 'agent.fullstack-a',
-    color: 'blue',
+    color: 'echo',
     engine: 'Cursor',
     groupId: 'rd',
   },
   'fullstack-b': {
     id: 'fullstack-b',
     nameKey: 'agent.fullstack-b',
-    color: 'orange',
+    color: 'ember',
     engine: 'Cursor',
     groupId: 'rd',
   },
   'fullstack-d': {
     id: 'fullstack-d',
     nameKey: 'agent.fullstack-d',
-    color: 'teal',
+    color: 'aegis',
     engine: 'Claude',
     groupId: 'rd',
   },
@@ -117,7 +117,7 @@ export function pickReply(input: string, locale: Locale): { text: string; withCo
   if (/审批|批准|治理|授权|auth|approve|allow/.test(text)) {
     return { text: translate(locale, 'reply.auth') }
   }
-  if (/团队|协作|水母|team|jellyfish/.test(text)) {
+  if (/团队|协作|家族|头像|team|family|orbit/.test(text)) {
     return { text: translate(locale, 'reply.team') }
   }
   return {

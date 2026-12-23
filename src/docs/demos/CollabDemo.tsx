@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import JellyAvatar from '../../jelly/JellyAvatar'
+import OrbitAvatar from '../../avatar/OrbitAvatar'
 import { DemoFrame, ReplayButton, Seg } from './shared'
 import { useInView, useZh } from './hooks'
 
@@ -65,15 +65,15 @@ export default function CollabDemo() {
   )
 }
 
-function Avatar({ id, state = 'idle', size = 30 }: { id: PId; state?: 'idle' | 'coding' | 'ponder' | 'celebrate'; size?: number }) {
-  return <JellyAvatar color={P[id].color} size={size} state={state} />
+function Avatar({ id, state = 'idle', size = 30 }: { id: PId; state?: 'idle' | 'working' | 'thinking' | 'success'; size?: number }) {
+  return <OrbitAvatar color={P[id].color} size={size} state={state} />
 }
 
 function Mention({ zh, running }: { zh: boolean; running: boolean }) {
   const [s] = useTimeline(6, 900, running)
   const branch = (id: PId, doneAt: number, text: { zh: string; en: string }) => (
     <div className={`cb-branch ${s >= 2 ? 'is-on' : ''} ${s >= doneAt ? 'is-done' : ''}`}>
-      <Avatar id={id} state={s >= doneAt ? 'celebrate' : s >= 2 ? 'coding' : 'idle'} />
+      <Avatar id={id} state={s >= doneAt ? 'success' : s >= 2 ? 'working' : 'idle'} />
       <div className="cb-branch__body">
         <strong>{zh ? P[id].zh : P[id].en}<small> · {zh ? P[id].roleZh : P[id].roleEn}</small></strong>
         <div className="cb-bar"><i style={{ width: s >= doneAt ? '100%' : s >= 2 ? `${Math.min(90, (s - 1) * 30)}%` : '0%' }} /></div>
@@ -119,7 +119,7 @@ function Group({ zh, running }: { zh: boolean; running: boolean }) {
       <div className="cb-members">
         {members.map((id) => (
           <div key={id} className={`cb-member ${speaking === id ? 'is-speaking' : ''}`}>
-            <Avatar id={id} size={34} state={speaking === id ? 'coding' : 'idle'} />
+            <Avatar id={id} size={34} state={speaking === id ? 'working' : 'idle'} />
             <span>{zh ? P[id].zh : P[id].en}</span>
             {id === 'pm' && <em>{zh ? '群主' : 'Host'}</em>}
           </div>
@@ -137,7 +137,7 @@ function Group({ zh, running }: { zh: boolean; running: boolean }) {
         ))}
         {speaking && (
           <div className="cb-msg cb-msg--typing">
-            <Avatar id={speaking} size={24} state="ponder" />
+            <Avatar id={speaking} size={24} state="thinking" />
             <span className="cb-typing" aria-hidden="true"><i /><i /><i /></span>
           </div>
         )}
@@ -184,7 +184,7 @@ function Flow({ zh, running }: { zh: boolean; running: boolean }) {
           <div key={c} className="cb-dag__col">
             {colNodes.map((n) => (
               <div key={n.id} className={`cb-node cb-node--${n.kind} is-${status(c)}`}>
-                {n.who ? <Avatar id={n.who} size={22} state={status(c) === 'run' ? 'coding' : 'idle'} /> : <span className="cb-node__dot" />}
+                {n.who ? <Avatar id={n.who} size={22} state={status(c) === 'run' ? 'working' : 'idle'} /> : <span className="cb-node__dot" />}
                 <span>{zh ? n.zh : n.en}</span>
                 {n.id === 'fe' || n.id === 'go' ? attempt > 1 && <em>#{attempt}</em> : null}
               </div>

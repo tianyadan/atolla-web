@@ -3,7 +3,7 @@ import { useI18n } from '../../i18n/I18nProvider'
 import MacBookFrame from '../mac/MacBookFrame'
 import MacAppScreen from '../mac/MacAppScreen'
 import IPhoneFrame from '../phone/IPhoneFrame'
-import { jellyForAuth, type AuthPhase } from '../mac/macChats'
+import { avatarStateForAuth, type AuthPhase } from '../mac/macChats'
 import ContinuityStage from './ContinuityStage'
 import IPhoneAuthScreen from './IPhoneAuthScreen'
 import { IslandAuthCard, IslandAuthResult } from './IPhoneIslandAuth'
@@ -116,13 +116,13 @@ export default function AuthSyncSection() {
     }
   }, [loopKey, enterPendingUi, resolve, inView])
 
-  const jelly = jellyForAuth(phase)
+  const avatarState = avatarStateForAuth(phase)
   const macNotifyShow = phase === 'pending'
 
   const macBanner = (
     <div className={`mac-notify ${macNotifyShow ? 'is-show' : ''}`} role="status" aria-live="polite">
       <div className="mac-notify__card">
-        <img src="/brand-jellyfish-white.png" alt="" width={28} height={28} className="mac-notify__logo" />
+        <img src="/atolla-nav-mark.png" alt="" width={28} height={28} className="mac-notify__logo" />
         <div className="mac-notify__body">
           <div className="mac-notify__top">
             <strong>Atolla</strong>
@@ -156,7 +156,7 @@ export default function AuthSyncSection() {
               authPhase={phase}
               onAllow={allow}
               onDeny={deny}
-              jellyState={jelly}
+              avatarStateOverride={avatarState}
             />
           </MacBookFrame>
         }

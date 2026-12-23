@@ -1,0 +1,97 @@
+/* Shared component: one capped detail renderer, no WebGL, no list canvas. */
+.orbit{position:relative;display:inline-block;flex:none;vertical-align:middle;width:var(--size,32px);height:var(--size,32px);--h:0deg;--period:5s;--amp:1.5%;--shine:.55;--gx:0px;--gy:0px;isolation:isolate}
+.orbit .whole{transform-origin:50% 53%;animation:orbit-float var(--period) ease-in-out infinite}
+.orbit .skin{transform-origin:50% 51%;animation:orbit-skin var(--period) ease-in-out infinite;filter:hue-rotate(var(--h))}
+.orbit[data-hue="0"] .skin{filter:none}
+.orbit .skin img{width:100%;height:100%;display:block}
+.orbit .face{transform:translate(var(--gx),var(--gy));transition:transform .16s ease}
+.orbit .eyes{transform-box:fill-box;transform-origin:center;animation:orbit-blink 6.5s infinite}
+.orbit .eyes path{stroke:#fff8ff;stroke-width:29;stroke-linecap:round;fill:none}
+.orbit[data-tier="full"] .eyes path{filter:drop-shadow(0 0 13px #b484ff)}
+.orbit[data-state="thinking"]{--period:2.8s;--amp:2%;--shine:.95}
+.orbit[data-state="thinking"] .eyes{animation:orbit-look 2.8s ease-in-out infinite}
+.orbit[data-state="working"]{--period:1.85s;--amp:2.2%;--shine:1}
+.orbit[data-state="working"] .eyes{animation:orbit-focus 1.85s ease-in-out infinite}
+.orbit[data-state="replying"]{--period:1.35s;--amp:1.8%;--shine:.84}
+.orbit[data-state="replying"] .eyes{animation:orbit-focus .55s ease-in-out infinite}
+.orbit[data-state="waiting"]{--period:4s;--amp:.5%;--shine:.85}
+.orbit[data-state="success"]{--period:1.6s;--amp:3.8%;--shine:1}
+.orbit[data-state="error"]{--period:5s;--amp:0%;--shine:.1}
+.orbit[data-state="error"] .whole{animation:orbit-shake .5s ease-in-out 2}
+.orbit[data-state="offline"]{--period:8s;--amp:0%;--shine:0}
+.orbit[data-state="offline"] .skin{opacity:.50}
+.orbit[data-state="waiting"] .eyes,.orbit[data-state="success"] .eyes,.orbit[data-state="error"] .eyes,.orbit[data-state="offline"] .eyes{animation:none}
+.orbit[data-tier="lite"] .skin{animation:none}
+.orbit[data-tier="lite"] .whole{animation:orbit-lite var(--period) ease-in-out infinite}
+.orbit[data-tier="lite"] .face{transition:none}
+.orbit[data-tier="static"] *,.orbit[data-paused="true"] *{animation:none!important;transition:none!important}
+@keyframes orbit-float{0%,100%{transform:translateY(calc(var(--amp)*-.6)) rotate(-1.2deg)}50%{transform:translateY(var(--amp)) rotate(1.2deg)}}
+@keyframes orbit-skin{0%,100%{transform:scale(1,0.992) rotate(-1.4deg)}50%{transform:scale(.986,1.015) rotate(1.4deg)}}
+@keyframes orbit-lite{0%,100%{transform:scale(.97)}50%{transform:scale(1.04)}}
+@keyframes orbit-blink{0%,45%,49%,100%{transform:scaleY(1)}47%{transform:scaleY(.08)}}
+@keyframes orbit-look{0%,100%{transform:translate(-9px,0)}50%{transform:translate(10px,0)}}
+@keyframes orbit-focus{0%,100%{transform:scaleY(.82)}50%{transform:scaleY(1.12)}}
+@keyframes orbit-shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+
+
+/* Full mode paints one fixed-size canvas. List mode uses bounded SVG surfaces. */
+.orbit .fluid-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block}
+.orbit[data-tier="full"] .skin>img{visibility:hidden}
+.orbit[data-tier="full"] .skin{animation:none}
+.orbit[data-tier="full"] .whole{animation:fluid-float 6s ease-in-out infinite}
+.orbit[data-tier="full"][data-state="error"] .whole{animation:orbit-shake .5s ease-in-out 2}
+@keyframes fluid-float{0%,100%{transform:translateY(-1%)}50%{transform:translateY(1%)}}
+.orbit .face{transition:transform .18s cubic-bezier(.2,.7,.25,1)}
+.orbit[data-tier="lite"] .face{transition:transform .18s ease-out}
+@media(prefers-reduced-motion:reduce){.orbit *{animation:none!important;transition:none!important}.orbit .fluid-canvas{display:none!important}.orbit[data-tier="full"] .skin>img{visibility:visible!important}}
+.orbit .whole,.orbit .skin,.orbit .face{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+.orbit[data-variant="bloom"][data-tier="full"] .eyes path{filter:drop-shadow(0 0 13px #eea1d3)}
+
+.orbit[data-variant="echo"] .eyes path{stroke:#e9fcff}.orbit[data-variant="echo"][data-tier="full"] .eyes path{filter:drop-shadow(0 0 12px #7cc9ff)}
+
+.orbit[data-variant="prism"] .eyes path{stroke:#ddfff3;stroke-width:24}.orbit[data-variant="prism"][data-tier="full"] .eyes path{filter:drop-shadow(0 0 10px #87e8cb)}
+
+/* The orientation wrapper is separate from state animation transforms. */
+.orbit .orientation{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transform-origin:50% 50%}
+.orbit[data-mirror="true"] .orientation{transform:scaleX(-1)}
+
+.orbit[data-variant="spark"] .eyes path{stroke:#fff3d6;stroke-linejoin:round;stroke-width:27}
+.orbit[data-variant="spark"][data-tier="full"] .eyes path{filter:drop-shadow(0 0 12px #ffbc65)}
+#holdEnergy{touch-action:none;user-select:none;position:relative;overflow:hidden}
+#holdEnergy.charging::after{content:"";position:absolute;left:0;bottom:0;height:3px;background:#f9bf64;animation:spark-charge 1.1s linear forwards}
+@keyframes spark-charge{from{width:0}to{width:100%}}
+@media(prefers-reduced-motion:reduce){#holdEnergy.charging::after{animation:none;width:100%}}
+
+.orbit[data-variant="dream"] .eyes path{stroke:#dfedff;stroke-width:26}
+.orbit[data-variant="dream"][data-tier="full"] .eyes path{filter:drop-shadow(0 0 10px #a2c7ff)}
+
+/* V3.1：身体固定，SVG 曲面独立扭转；眼睛始终位于皮肤/配件上方。 */
+.orbit .eyes path{stroke-width:27;stroke-linejoin:round}
+.orbit[data-variant="prism"] .eyes path{stroke-width:27}
+.orbit[data-variant="spark"] .eyes path{stroke-width:27}
+.orbit[data-variant="dream"] .eyes path{stroke-width:27}
+.orbit[data-tier="lite"] .whole{animation:none}
+.orbit[data-tier="lite"] .skin{animation:none}
+.orbit .lite-ring{display:none;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+.orbit[data-tier="lite"] .lite-ring{display:block}
+.orbit[data-tier="lite"] .skin>img{visibility:hidden}
+.orbit .ribbon-piece{pointer-events:none}
+.orbit[data-state="offline"] .lite-ring,.orbit[data-paused="true"] .lite-ring{display:none}
+@media(prefers-reduced-motion:reduce){.orbit .lite-ring{display:none!important}}
+
+.orbit .tears{display:none}
+.orbit[data-state="error"] .tears{display:block}
+.orbit .tears path{fill:#c0eaff;stroke:#c0eaff;stroke-width:8;stroke-linejoin:round}
+
+
+.orbit[data-variant="crown"][data-tier="full"] .eyes path{filter:drop-shadow(0 0 10px rgb(255,248,220))}
+.orbit[data-variant="sprout"][data-tier="full"] .eyes path{filter:drop-shadow(0 0 10px rgb(186,234,157))}
+.orbit[data-variant="nova"][data-tier="full"] .eyes path{filter:drop-shadow(0 0 10px rgb(255,184,172))}
+.orbit[data-variant="purr"][data-tier="full"] .eyes path{filter:drop-shadow(0 0 10px rgb(181,197,253))}
+.orbit[data-variant="luna"][data-tier="full"] .eyes path{filter:drop-shadow(0 0 10px rgb(174,180,246))}
+.orbit[data-variant="tide"][data-tier="full"] .eyes path{filter:drop-shadow(0 0 10px rgb(142,211,248))}
+.orbit[data-variant="ember"][data-tier="full"] .eyes path{filter:drop-shadow(0 0 10px rgb(255,187,151))}
+.orbit[data-variant="oasis"][data-tier="full"] .eyes path{filter:drop-shadow(0 0 10px rgb(229,195,249))}
+.orbit[data-variant="frost"][data-tier="full"] .eyes path{filter:drop-shadow(0 0 10px rgb(191,219,252))}
+.orbit[data-variant="aegis"][data-tier="full"] .eyes path{filter:drop-shadow(0 0 10px rgb(183,204,232))}

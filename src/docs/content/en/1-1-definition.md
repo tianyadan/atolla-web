@@ -18,7 +18,7 @@
 
 | Concept | Meaning |
 | --- | --- |
-| **Agent** (digital employee) | A wrapped local AI engine with a name, role, pixel-jellyfish avatar, workspace, permission policy and skills. |
+| **Agent** (digital employee) | A wrapped local AI engine with a name, role, animated Atolla Family avatar, workspace, permission policy and skills. |
 | **Engine** | The CLI behind an agent: `claude` (Claude Code), `codex` (Codex CLI) or `agent` (Cursor Agent). |
 | **Workspace** | The agent's default folder. You can restrict the agent to read and write only inside it. |
 | **Conversation** | Each agent has its own chats, streamed live over SSE. |

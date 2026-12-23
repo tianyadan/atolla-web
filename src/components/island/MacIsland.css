@@ -29,9 +29,9 @@
   position: absolute; inset: 0; overflow: hidden; color: #1d1d1f; text-align: left;
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Helvetica Neue', sans-serif;
   background:
-    radial-gradient(120% 90% at 15% 0%, #b9e6ee 0%, rgba(185,230,238,0) 60%),
-    radial-gradient(90% 80% at 100% 100%, #2a7d8c 0%, rgba(42,125,140,0) 70%),
-    linear-gradient(160deg, #6fb7c4 0%, #2d6f7d 55%, #173f4a 100%);
+    radial-gradient(120% 90% at 18% 0%, #7f94ff 0%, rgba(127,148,255,0) 58%),
+    radial-gradient(95% 85% at 96% 100%, #5c3dc4 0%, rgba(92,61,196,0) 68%),
+    linear-gradient(160deg, #2d356b 0%, #1d2148 52%, #0d0e1a 100%);
 }
 .mi-menubar {
   position: absolute; top: 0; left: 0; right: 0; height: 28px; z-index: 2;
@@ -71,7 +71,7 @@
 }
 .mi-side small { padding: 0 12px 6px; font-size: 10px; letter-spacing: 0.08em; color: #8e8e93; font-weight: 600; }
 .mi-side span { padding: 3px 10px; white-space: nowrap; }
-.mi-side span.is-on { background: #dfeef1; color: #0b5563; font-weight: 600; }
+.mi-side span.is-on { background: #e8ecff; color: #36459e; font-weight: 600; }
 .mi-code { flex: 1; padding: 12px 0; font: 12.5px/1.72 'SF Mono', ui-monospace, Menlo, Consolas, monospace; color: #24292f; overflow: hidden; }
 .mi-code__line { display: flex; white-space: pre; min-height: 1.72em; }
 .mi-code__line em { width: 40px; flex: none; text-align: right; padding-right: 16px; font-style: normal; color: #b0b3b8; }
@@ -95,7 +95,7 @@
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Helvetica Neue', sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
-.mi-island:focus-visible { outline: 2px solid #6ee7f0; outline-offset: 3px; }
+.mi-island:focus-visible { outline: 2px solid #8ea7ff; outline-offset: 3px; }
 .is-merging .mi-island { --w: 140px; transition-duration: 0.28s; }
 .is-expanded .mi-island {
   --w: 318px; --r: 22px;
@@ -145,7 +145,7 @@
 .mi-sym circle { fill: currentColor; }
 .mi-sym--error { color: #ff7a7a; } .mi-sym--approval { color: #ffd161; } .mi-sym--completed { color: #52db7a; }
 
-/* 右侧角标（副岛）：圆形 + 水母/图标 + 事件数 */
+/* 右侧角标（副岛）：圆形 + Atolla Family 头像/图标 + 事件数 */
 .mi-badge {
   position: absolute; top: 3px; left: 76px; width: 22px; height: 22px; border-radius: 50%;
   background: #000; box-shadow: inset 0 0 0 0.5px rgba(255,255,255,0.14);
@@ -154,7 +154,7 @@
   animation: mi-badge-in 0.45s cubic-bezier(0.34, 1.5, 0.5, 1);
 }
 .mi-badge em { font-style: normal; font-size: 7.5px; font-weight: 800; margin-left: 0.5px; }
-.mi-badge .jelly-avatar, .mi-badge svg { flex: none; }
+.mi-badge .atolla-avatar, .mi-badge svg { flex: none; }
 .is-merging .mi-badge { transform: translateX(-24px) scale(0.55); opacity: 0.2; }
 .is-expanded .mi-badge { transform: translateX(-24px) scale(0.4); opacity: 0; transition-duration: 0.12s; }
 @keyframes mi-badge-in { from { transform: translateX(-18px) scale(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -181,7 +181,7 @@
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; text-align: left;
 }
 .mi-points li { display: flex; gap: 0.85rem; padding: 1.1rem 1.15rem; border-radius: 18px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); }
-.mi-points__num { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 0.8rem; font-weight: 700; color: #05080f; background: #6ee7f0; }
+.mi-points__num { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 0.8rem; font-weight: 700; color: #0d0e10; background: #8ea7ff; }
 .mi-points strong { display: block; font-size: 0.98rem; color: #fff; margin-bottom: 0.25rem; }
 .mi-points p { margin: 0; font-size: 0.86rem; line-height: 1.6; color: var(--ink-muted); }
 .mi-meta { margin: -0.5rem 0 0; font-size: 0.78rem; color: var(--ink-faint, rgba(255,255,255,0.4)); text-align: center; }
@@ -204,4 +204,114 @@
 @media (prefers-reduced-motion: reduce) {
   .mi-island, .mi-island__content, .mi-row, .mi-badge { transition: none !important; animation: none !important; }
   .mi-caret { animation: none; }
+}
+
+/* —— 药丸模式（对齐 Atolla-beta macos/AtollaIsland PR #4） —— */
+.mi-island-wrap.is-mode-pill .mi-island {
+  top: 34px;
+  border-radius: 18px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 0 0 0.5px rgba(255, 255, 255, 0.14);
+}
+.mi-close .mi-island-wrap.is-mode-pill .mi-island {
+  top: 34px;
+}
+.mi-island-wrap.is-mode-pill .mi-flare {
+  display: none;
+}
+.mi-island-wrap.is-mode-pill.is-bouncing .mi-island {
+  animation: mi-pill-bounce 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes mi-pill-bounce {
+  0% { transform: translateX(-50%) scale(1); }
+  45% { transform: translateX(-50%) scale(1.08); }
+  100% { transform: translateX(-50%) scale(1); }
+}
+.mi-island-wrap.is-mode-pill .mi-island__head {
+  display: none;
+}
+.mi-island-wrap.is-mode-pill .mi-island__list {
+  padding: 6px 0;
+}
+.mi-island-wrap.is-mode-pill .mi-row {
+  height: 36px;
+}
+/* 展开框 260 宽：内容改为左对齐、260 宽，避免 318 宽居中内容被左右裁切 */
+.mi-island-wrap.is-mode-pill .mi-island__content {
+  left: 0;
+  width: 260px;
+  transform: translateY(4px) scale(0.97);
+}
+.mi-island-wrap.is-mode-pill.is-expanded .mi-island__content {
+  opacity: 1;
+  transform: none;
+}
+.mi-island-wrap.is-mode-pill .mi-row {
+  padding: 0 14px;
+}
+.mi-pill-inline {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 11px 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff;
+}
+.mi-pill-inline__avatar {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.mi-pill-inline__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.88);
+  font-weight: 500;
+}
+.mi-pill-inline__count {
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 800;
+  color: currentColor;
+  flex: none;
+}
+.mi-mode-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.mi-mode-switch button {
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  padding: 0.32rem 0.85rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.mi-mode-switch button:hover { color: #fff; }
+.mi-mode-switch button.is-on {
+  background: rgba(142, 167, 255, 0.18);
+  color: #f0f1f3;
+  box-shadow: inset 0 0 0 1px rgba(142, 167, 255, 0.32);
+}
+
+.mi-row__icon .atolla-avatar,
+.mi-badge .atolla-avatar,
+.mi-pill-inline__avatar .atolla-avatar {
+  display: inline-flex;
+  line-height: 0;
 }

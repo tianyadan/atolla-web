@@ -1,10 +1,10 @@
 .mac-app {
-  --mac-bg: #0c0e12;
-  --mac-side: #12151b;
-  --mac-panel: #161a22;
-  --mac-line: rgba(255, 255, 255, 0.08);
-  --mac-ink: #e8ecf2;
-  --mac-muted: #8b93a3;
+  --mac-bg: #0d0e10;
+  --mac-side: #111215;
+  --mac-panel: #17181c;
+  --mac-line: #282a30;
+  --mac-ink: #f0f1f3;
+  --mac-muted: #9297a1;
   --mac-faint: #5c6575;
   flex: 1;
   min-height: 0;

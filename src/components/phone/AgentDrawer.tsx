@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useI18n } from '../../i18n/I18nProvider'
-import JellyAvatar from '../../jelly/JellyAvatar'
+import OrbitAvatar from '../../avatar/OrbitAvatar'
 import { AGENT_GROUPS, AGENTS, agentName } from './agents'
 import './AgentDrawer.css'
 
@@ -36,7 +36,7 @@ export default function AgentDrawer({ open, selectedId, onClose, onSelect }: Age
 
       <aside className="agent-drawer__panel" role="dialog" aria-label={t('phone.selectAgent')}>
         <header className="agent-drawer__brand">
-          <img src="/brand-jellyfish-white.png" alt="" width={22} height={22} className="agent-drawer__logo" />
+          <img src="/atolla-nav-mark.png" alt="" width={22} height={22} className="agent-drawer__logo" />
           <span>Atolla</span>
         </header>
 
@@ -112,7 +112,7 @@ export default function AgentDrawer({ open, selectedId, onClose, onSelect }: Age
                             className={`agent-drawer__agent ${selected ? 'is-selected' : ''}`}
                             onClick={() => onSelect(id)}
                           >
-                            <JellyAvatar color={agent.color} size={28} state="idle" />
+                            <OrbitAvatar color={agent.color} size={28} state="idle" />
                             <span className="agent-drawer__agent-meta">
                               <span className="agent-drawer__agent-name">{agentName(id, locale)}</span>
                               <span className="agent-drawer__agent-status">

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '../i18n/I18nProvider'
-import JellyAvatar from '../jelly/JellyAvatar'
+import OrbitAvatar from '../avatar/OrbitAvatar'
 import MacBookFrame from './mac/MacBookFrame'
 import './EnginesSection.css'
 
@@ -114,7 +114,7 @@ function EngineStage() {
                 <p className="eng-atolla__label">{t('engines.stage.agents')}</p>
                 {AGENTS.map((a, i) => (
                   <div className="eng-agent" key={a.name} style={{ opacity: range(reveal, 0.3 + i * 0.2, 0.6 + i * 0.2) }}>
-                    <JellyAvatar color={a.color} size={30} state="idle" />
+                    <OrbitAvatar color={a.color} size={30} state="idle" />
                     <div className="eng-agent__main">
                       <strong>{t(a.name)}</strong>
                       <span>
