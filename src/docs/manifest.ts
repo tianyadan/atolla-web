@@ -54,6 +54,7 @@ export const DOC_GROUPS: DocGroup[] = [
       item('3-8-resources', ['浏览器、数据库与服务器资源', '让员工在授权范围内操作浏览器、查询数据、运维服务器。'], ['Browser, data & servers', 'Let agents drive a browser, query data and operate servers within scope.']),
       item('3-9-observability', ['通知、灵动岛与运行观测', 'Bark 通知、iOS / macOS 灵动岛、终态未读与健康视图。'], ['Notifications & islands', 'Bark, iOS / macOS islands, unread states and health views.']),
       item('3-10-github-idea', ['GitHub Idea 调度', '监听 Issue，自动推荐合适的数字员工并入队执行。'], ['GitHub Idea dispatch', 'Listen to issues and route them to the right agent automatically.']),
+      item('3-11-pc-control', ['PC 控制 PC（Token 授权跨机协作）', '通过 32 位作用域 Token，在一台 PC 上直接调度另一台 PC 的数字员工。'], ['PC-to-PC control (Token-authorized)', 'Drive authorized worker agents on another PC with a scoped 32-char Token.']),
     ],
   },
   {

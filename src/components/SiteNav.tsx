@@ -48,6 +48,7 @@ export default function SiteNav() {
 
   const anchors = [
     { href: '#relay', label: t('nav.relay') },
+    { href: '#pc-control', label: t('nav.pcControl') },
     { href: '#devices', label: t('nav.devices') },
     { href: '#authorize', label: t('nav.authorize') },
     { href: '#island', label: t('nav.island') },

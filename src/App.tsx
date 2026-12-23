@@ -13,6 +13,7 @@ import ParallaxSection from './components/ParallaxSection'
 import SiteFooter from './components/SiteFooter'
 import SiteNav from './components/SiteNav'
 import RelaySection from './components/RelaySection'
+import PcControlSection from './components/PcControlSection'
 import MacIslandSection from './components/island/MacIslandSection'
 import { useI18n } from './i18n/I18nProvider'
 import './App.css'
@@ -95,6 +96,19 @@ export default function App() {
           <RelaySection />
         </FadeContent>
       </ParallaxSection>
+
+      <section className="section section--pc-control" id="pc-control" aria-labelledby="pc-control-title">
+        <div className="section__inner">
+          <FadeContent blur duration={0.9} threshold={0.12}>
+            <p className="section__eyebrow">{t('pc.eyebrow')}</p>
+            <h2 id="pc-control-title" className="section__title section__title--balanced">
+              {t('pc.title')}
+            </h2>
+            <p className="section__lede section__lede--wide">{t('pc.lede')}</p>
+          </FadeContent>
+          <PcControlSection />
+        </div>
+      </section>
 
       <section className="section section--devices" id="devices" aria-labelledby="devices-title">
         <div className="section__inner section__inner--devices">

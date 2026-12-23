@@ -71,3 +71,7 @@ On the same LAN (incl. iPhone hotspot) the iPhone can bypass the cloud relay: th
 
 > [!WARNING]
 > LAN direct uses HTTP. Signatures prevent tampering and replay, but **content is not encrypted** — use trusted networks only.
+
+## PC-to-PC Control (Cross-Machine Agents)
+
+The same self-hosted relay also powers **Token-authorized PC-to-PC control**, letting one computer operate authorized worker agents on another computer via same-relay discovery or a public HTTPS relay URL, with a 30-second exclusive input lease and instant SSE revocation. See [3.11 PC-to-PC Control](/docs/3-11-pc-control) for the full model and guardrails.
