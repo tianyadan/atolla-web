@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 940" preserveAspectRatio="none" fill="none">
+  <defs>
+    <linearGradient id="body" x1=".54" y1=".76" x2=".62" y2="1.03">
+      <stop stop-color="#b5cdff" stop-opacity=".04"/><stop offset=".29" stop-color="#7888af" stop-opacity=".2"/>
+      <stop offset=".45" stop-color="#28334e" stop-opacity=".28"/><stop offset=".6" stop-color="#10141e" stop-opacity=".21"/>
+      <stop offset=".83" stop-color="#a0b6e9" stop-opacity=".24"/><stop offset="1" stop-color="#040713" stop-opacity=".1"/>
+    </linearGradient>
+    <linearGradient id="rim">
+      <stop stop-color="#303854" stop-opacity=".06"/><stop offset=".17" stop-color="#b4cbff"/><stop offset=".21" stop-color="white"/>
+      <stop offset=".27" stop-color="#7486a2"/><stop offset=".34" stop-color="white"/><stop offset=".5" stop-color="#161d31"/>
+      <stop offset=".74" stop-color="#556084"/><stop offset=".93" stop-color="#e3eaff"/><stop offset="1" stop-color="#66799b"/>
+    </linearGradient>
+    <radialGradient id="caustic"><stop stop-color="#f3f8ff" stop-opacity=".93"/><stop offset=".17" stop-color="#aabaff" stop-opacity=".46"/><stop offset="1" stop-color="#94b5ff" stop-opacity="0"/></radialGradient>
+    <filter id="frost" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
+    <path id="crest" d="M-20 995C274 808 382 878 648 663S1154 339 1650 268"/>
+    <path id="fold" d="M-20 993C408 667 564 942 971 855S1508 728 1640 461"/>
+  </defs>
+  <path d="M-20 995C274 808 382 878 648 663S1154 339 1650 268L1640 461C1508 728 1378 768 971 855S408 667-20 993Z" fill="url(#body)"/>
+  <g stroke="url(#rim)">
+    <use href="#crest" stroke-width="14" filter="url(#frost)" opacity=".32"/><use href="#crest" stroke-width="2.5"/>
+    <use href="#crest" transform="translate(2 5)" opacity=".6"/><use href="#crest" transform="translate(-6 16)" opacity=".24"/>
+    <use href="#fold" stroke-width="15" filter="url(#frost)" opacity=".36"/><use href="#fold" stroke-width="1.6"/>
+    <use href="#fold" transform="translate(0 4)" opacity=".3"/>
+  </g>
+  <ellipse cx="387" cy="835" rx="310" ry="12" transform="rotate(-14 387 835)" fill="url(#caustic)" opacity=".32"/>
+  <ellipse cx="1120" cy="884" rx="720" ry="17" fill="url(#caustic)" opacity=".25"/>
+</svg>

@@ -1,0 +1,214 @@
+/* 只让最外面的玻璃采样静态倒影。窗口中的控件用透明色和细高光，避免层层背景模糊。 */
+.workbench {
+  --desk-dim: #c0c9dc;
+  --desk-line: #e3ecff2b;
+  --desk-small: clamp(11px, 1.5cqw, 14px);
+  --desk-control: clamp(24px, 3.55cqw, 34px);
+  --desk-radius: clamp(8px, 1.4cqw, 14px);
+  grid-area: 2 / 1; position: relative; width: 100%; height: max(396px, 56cqw);
+  display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
+  border-radius: clamp(26px, 5.2cqw, 50px); overflow: hidden;
+  color: #f8faff; font-size: clamp(13px, 1.85cqw, 17px); line-height: 1.45;
+}
+.workbench :is(input,textarea,select) {
+  min-width: 0; border: 0; background: transparent; color: inherit; font: inherit; padding: 0;
+}
+.workbench select { cursor: pointer; color-scheme: dark }
+.workbench option { background: #1c2130; color: #fff }
+.workbench svg[aria-hidden=true] {
+  width: 1.16em; height: 1.16em; fill: none; stroke: currentColor;
+  stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+}
+.workbench :is(.desk-search,.desk-model,.desk-insert,.desk-new):focus-within,
+.workbench .desk-groups select:focus-visible { outline: 2px solid #bbd4ff; outline-offset: 2px }
+.workbench .desk-transcript:focus-visible { outline: 1px solid #bbd4ff; outline-offset: -1px; border-radius: 8px }
+.workbench :is(button,a,summary):focus-visible { outline-offset: -2px }
+.workbench :is(.desk-transcript,.desk-recent) { min-height: 0; overflow: auto; scrollbar-width: thin; scrollbar-color: #ffffff38 transparent }
+
+/* 对齐客户端侧栏的顺序：窗口按钮、品牌、Leader、搜索、分组、会话、账号。 */
+.crew {
+  display: flex; flex-direction: column; width: clamp(152px, 24cqw, 222px);
+  padding: max(12px,1.9cqw) max(7px,1.15cqw) max(7px,1.1cqw);
+  border-right: 1px solid var(--edge); background: linear-gradient(150deg,#edf4ff0e,transparent 62%),#0c12212b;
+  font-size: var(--desk-small);
+}
+.crew > :not(.desk-recent) { flex: none }
+.traffic { display: flex; align-items: center; gap: max(4px,.78cqw); padding-left: 1.25cqw; margin: 0 0 max(5px,.83cqw) }
+.traffic i { width: clamp(8px,1.32cqw,12px); aspect-ratio: 1; border-radius: 50%; background: #ff655c; box-shadow: inset 0 1px 2px #fff6 }
+.traffic i:nth-child(2) { background: #fdbc40 }
+.traffic i:nth-child(3) { background: #35ca53 }
+.desk-tools, .desk-groups, .desk-account, .desk-search, .desk-send-row, .desk-model, .desk-mode, .chat-who, .chat-action {
+  display: flex; align-items: center;
+}
+.desk-tools { gap: .45cqw; margin-bottom: max(5px,.8cqw) }
+.desk-brand {
+  margin-left: 1.1cqw; margin-right: auto; color: #ffffff52; letter-spacing: -.045em;
+  font: 780 clamp(16px,2.45cqw,22px)/1 var(--font-display);
+  background: radial-gradient(circle,white .65px,transparent 1px) 0 0 / 2.4px 2.4px;
+  -webkit-background-clip: text; background-clip: text;
+}
+.desk-new, .desk-toggle, .desk-insert, .desk-groups a {
+  display: grid; place-items: center; position: relative; flex: none; height: var(--desk-control);
+  aspect-ratio: 1; border-radius: .58em; background: #ffffff0c; font-size: 1.12em;
+}
+.desk-model, .desk-insert, .desk-new { position: relative; cursor: pointer }
+.workbench :is(.desk-model,.desk-insert,.desk-new) select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0 }
+.workbench :is(.desk-new,.desk-toggle,.desk-insert,.desk-groups a,.agent-row,.desk-account,.desk-model,.chat-action):hover {
+  background-color: #ffffff1a;
+}
+.crew .agent-row {
+  display: flex; align-items: center; width: 100%; min-width: 0; text-align: left;
+  gap: max(6px,1cqw); padding: 0 .8cqw; min-height: max(44px,6cqw);
+  border-radius: var(--desk-radius); border: 1px solid transparent;
+}
+.crew .agent-row[data-agent=echo] { min-height: max(46px,6.6cqw); background-color: #ffffff0d }
+.crew .agent-row[aria-pressed=true] {
+  background: linear-gradient(115deg,#b2ccff30,#7f9cff24); border-color: #ccdaff47;
+  box-shadow: inset 0 1px 1px #ffffff19;
+}
+.row-portrait { position: relative; width: clamp(27px,4.05cqw,38px); flex: none }
+.row-portrait .lumi-portrait { width: 100% }
+.row-portrait i {
+  position: absolute; bottom: 3%; right: 0; width: 24%; aspect-ratio: 1; border-radius: 50%;
+  background: #64dfb0; box-shadow: 0 0 0 2px #22283a;
+}
+[data-agent=prism] .row-portrait i { background: #f6bd69 }
+.workbench .row-portrait .leader-mark {
+  position: absolute; right: -7%; bottom: -3%; width: 45%; height: 45%; border-radius: 50%;
+  padding: 6%; color: #ffd782; background: #453629; box-shadow: 0 0 0 1px #e9b15d5c;
+}
+.row-copy { min-width: 0; display: grid; gap: .2em; line-height: 1.25 }
+.row-copy strong { display: flex; align-items: center; gap: .42em; font-size: 1.12em; font-weight: 620 }
+.row-copy em {
+  font-size: .74em; font-weight: 520; font-style: normal; color: #e3defe;
+  border-radius: .35em; padding: .14em .4em; background: #a796f435;
+}
+.row-copy > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--desk-dim) }
+.desk-search {
+  gap: .5em; margin: max(6px,1cqw) 0 .45cqw; height: max(27px,3.75cqw); border-radius: .75em;
+  padding: 0 .68em; background: #08112233; color: var(--desk-dim); border: 1px solid var(--desk-line);
+}
+.desk-search input { width: 100%; outline: 0 }
+.desk-search input::placeholder, .desk-composer textarea::placeholder { color: #b9c1d4 }
+.desk-groups { justify-content: space-between; padding: 0 .2cqw .45cqw .7cqw; border-bottom: 1px solid var(--desk-line) }
+.desk-groups select { width: 76%; font-weight: 540 }
+.desk-groups a { background: transparent; color: var(--desk-dim) }
+.desk-recent { flex: 1 }
+.desk-recent small { display: block; padding: .45em .75em .14em; color: var(--desk-dim); font-size: .93em }
+.reset-filters { width: 100%; min-height: 48px; color: #c9d9ff }
+.desk-account { border-top: 1px solid var(--desk-line); padding: max(6px,1cqw) 1.1cqw .2cqw; gap: 1cqw; font-weight: 540 }
+.desk-account img { width: clamp(21px,3cqw,30px); height: auto; border-radius: 29% }
+.desk-account svg { margin-left: auto; color: var(--desk-dim) }
+
+/* 消息区自己滚动。固定输入框和侧栏，展开执行记录时不改变首屏高度。 */
+.sample-chat {
+  display: grid; grid-template-rows: minmax(0,1fr) auto; min-width: 0;
+  padding: 2.45cqw 2.65cqw 2.15cqw; gap: 1.45cqw; background: #080e1a1c;
+}
+.desk-transcript { padding: .35cqw .85cqw .9cqw; overflow-wrap: anywhere }
+.chat-user { display: flex; flex-direction: column; align-items: end; gap: .36em; margin: 0 0 1.5cqw }
+.chat-user small, .chat-who, .desk-log { color: var(--desk-dim); font-size: var(--desk-small) }
+.chat-user p {
+  max-width: 87%; padding: .6em .95em; background: linear-gradient(110deg, #f2f6ff1a,#ffffff0a), #cedaff13;
+  border: 1px solid #e8f2ff2e; border-radius: 1em .4em 1em 1em; white-space: pre-wrap;
+}
+.chat-who { gap: .65em; margin-bottom: .52em }
+.chat-who strong { color: #fff; font-size: 1.12em }
+.chat-who .lumi-portrait { width: max(22px,3.1cqw) }
+.chat-who span:last-child { padding-left: .7em; border-left: 1px solid #e5ecff38 }
+.chat-answer > p { font-weight: 550; line-height: 1.55 }
+.desk-steps { padding-left: 1.3em; list-style: disc; margin: .4em 0 }
+.desk-steps li { line-height: 1.65; color: #edf1ff }
+.desk-steps li::marker { color: #becff3 }
+.desk-steps b { color: #fafbff; font-weight: 620; margin-right: .65em }
+.desk-log summary { display: list-item; cursor: pointer; width: fit-content; padding: .38em 0 }
+.desk-log p { margin: .25em 0 .25em .3em; padding-left: .8em; border-left: 1px solid var(--desk-line) }
+.chat-action {
+  width: fit-content; max-width: 100%; gap: .72em; margin-top: .4em;
+  padding: .64em .86em; border-radius: .8em; border: 1px solid var(--desk-line);
+  color: #dbe7ff; background: #10162576; min-height: max(36px,5cqw); font-size: var(--desk-small);
+}
+.chat-action code { font: 520 1.05em var(--font-mono); color: #fff }
+.chat-action span { padding-left: .8em; border-left: 1px solid #dee9ff47 }
+.desk-notes:not(:empty) { padding-top: 1.4em }
+
+/* 输入框使用静态内高光，还原桌面端的模型选择、上下文用量和发送工具栏。 */
+.desk-composer {
+  width: 96%; margin-inline: auto; padding: 1.35cqw 1.55cqw; min-width: 0;
+  border-radius: clamp(14px,2.2cqw,21px); border: 1px solid #a1bcf5a6;
+  background: linear-gradient(145deg,#e6efff0d,transparent 68%),#11162199;
+  box-shadow: inset 0 1px 1px #e6efff20, 0 3px 14px #03061038;
+}
+.desk-composer:focus-within { border-color: #a4c6ff; box-shadow: 0 0 0 2px #7ba7fb35, inset 0 1px 2px #d7eaff1c }
+.desk-model, .desk-mode {
+  width: fit-content; gap: .45em; min-height: 2em; padding: .15em .7em; background: #ffffff0e;
+  border: 1px solid var(--desk-line); border-radius: 1.5em; font-size: var(--desk-small); font-weight: 550;
+}
+.desk-model strong { color: #ffda82; font-weight: 600 }
+.workbench .desk-model svg { width: .94em; height: .94em }
+.workbench .desk-composer textarea {
+  display: block; resize: none; outline: none; width: 100%; margin: .64em 0; line-height: 1.5; color: #f4f7ff;
+}
+.desk-send-row { gap: .85cqw; color: var(--desk-dim); font-size: var(--desk-small) }
+.desk-insert { background: #fff1; border: 1px solid var(--desk-line) }
+.desk-meter {
+  display: grid; place-items: center; position: relative; aspect-ratio: 1; height: var(--desk-control);
+  background: conic-gradient(#f5be68 67%,#ffffff27 0); border-radius: 50%; color: white;
+  font-size: .72em; font-weight: 600; isolation: isolate;
+}
+.desk-meter::before { content: ''; position: absolute; z-index: -1; inset: 2px; background: #222a3b; border-radius: inherit }
+.desk-shortcut { margin: 0 .24cqw; font-size: .95em }
+.desk-mode { color: #e2e9f7; font-size: .95em }
+.desk-mode b { font-size: .83em; letter-spacing: .03em; color: #b9d2ff }
+.desk-send-row .desk-send {
+  margin-left: auto; height: max(30px,4.15cqw); padding: 0 1.12em; border-radius: .8em;
+  color: white; background: linear-gradient(150deg,#5e91f3,#3465c8); box-shadow: inset 0 1px 1px #ffffff52;
+  font-weight: 600; font-size: 1.05em; white-space: nowrap;
+}
+.desk-send-row .desk-send:hover:not(:disabled) { background: #5689e6 }
+.desk-send-row .desk-send:disabled { opacity: .55 }
+
+.crew[data-collapsed=true] { width: clamp(56px,8cqw,80px) }
+.crew[data-collapsed=true] :is(.desk-brand,.desk-new,.desk-search,.desk-groups,.desk-recent small,.row-copy,.desk-account span,.desk-account svg) { display: none }
+.crew[data-collapsed=true] :is(.traffic,.desk-tools,.agent-row,.desk-account) { justify-content: center; padding-inline: 0 }
+.crew[data-collapsed=true] .traffic { gap: 3px }
+.crew[data-collapsed=true] .traffic i { width: 6px }
+@container hero (max-width: 670px) {
+  .desk-composer { width: 100%; padding: 9px 10px }
+  .desk-shortcut { display: none }
+  .sample-chat { padding: 15px; gap: 12px }
+  .chat-user { margin-bottom: 12px }
+  .chat-user p { max-width: 96% }
+}
+@container hero (max-width: 535px) {
+  .workbench { height: 430px; --desk-control: 30px; --desk-small: 12px }
+  .crew, .crew[data-collapsed=true] { width: 56px; padding: 15px 5px 10px }
+  .crew :is(.desk-tools,.desk-search,.desk-groups,.desk-recent small,.row-copy,.desk-account svg,.desk-account span) { display: none }
+  .crew :is(.traffic,.agent-row,.desk-account) { justify-content: center; padding-inline: 0 }
+  .crew .agent-row { margin-bottom: 6px; min-height: 46px; border-radius: 13px }
+  .row-portrait { width: 34px }
+  .traffic { gap: 4px; margin-bottom: 15px }
+  .traffic i { width: 7px }
+  .desk-account { min-height: 44px }
+  .sample-chat { padding: 13px 12px 12px; gap: 10px }
+  .desk-transcript { padding: 2px 0 8px }
+  .chat-action { width: 100%; gap: 6px; min-height: 44px; padding: 6px 8px }
+  .chat-action span { margin-left: auto; padding-left: 6px }
+  .desk-mode { display: none }
+  .desk-composer { padding: 8px 10px }
+  .desk-send-row .desk-send { height: 36px }
+  .workbench .desk-composer textarea { margin: 8px 0; font-size: 16px; height: 1.5em }
+}
+@container hero (max-width: 385px) {
+  .workbench { height: 476px }
+  .chat-action { display: grid; grid-template-columns: 16px minmax(0,1fr) 16px; gap: 1px 6px }
+  .chat-action code { grid-column: 2; grid-row: 1 }
+  .chat-action span { grid-column: 2; margin: 0; padding: 0; border: 0 }
+  .chat-action svg { grid-row: 1 / 3 }
+  .chat-action svg:last-child { grid-column: 3 }
+  .desk-model { font-size: 11px }
+  .workbench .desk-composer textarea { height: 3em }
+}
+@media (pointer: coarse) {
+  .desk-send-row .desk-send, .desk-insert, .desk-model { min-height: 44px }
+}

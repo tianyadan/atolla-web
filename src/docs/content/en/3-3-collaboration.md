@@ -1,3 +1,9 @@
+## Let the Leader assign work
+
+Give your Leader a concrete goal such as “Fix sign-in and add a regression test.” The Leader can assign the fix and the verification to different agents and bring their findings back to the original conversation. Each agent keeps its own workspace and permissions. When a command needs approval, [review it on your paired iPhone](/docs/3-5-approval).
+
+You can also [call the Leader](/docs/3-12-assistant) to add instructions by voice.
+
 ## Three ways to collaborate
 
 | Mode | Best for | Execution | Timeline |

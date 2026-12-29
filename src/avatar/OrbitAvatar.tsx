@@ -14,6 +14,7 @@ type OrbitInstance = {
   setHue: (hue: number) => unknown
   setSize: (size: number) => unknown
   setFacing: (facing: 'left' | 'right') => unknown
+  canLook: () => boolean
   lookAt: (x: number, y: number) => boolean
   resetLook: () => void
   destroy: () => void
@@ -33,6 +34,7 @@ type OrbitConstructor = {
       facing?: 'left' | 'right'
     },
   ): OrbitInstance
+  expressionFor: (variant: AvatarRole, state: AvatarState) => [string, string]
   configure: (opts: { lite?: number; full?: number; freeze?: boolean }) => void
 }
 
@@ -57,47 +59,44 @@ function ensureOrbitStyles() {
 
 function loadOrbitEngine(): Promise<OrbitConstructor> {
   if (typeof window === 'undefined') return Promise.reject(new Error('no window'))
+  if (scriptPromise) return scriptPromise
   ensureOrbitStyles()
-  if (window.OrbitAvatar) {
-    window.OrbitAvatar.configure({ lite: 24, full: 2, freeze: false })
-    return Promise.resolve(window.OrbitAvatar)
-  }
-  if (!scriptPromise) {
-    scriptPromise = new Promise<OrbitConstructor>((resolve, reject) => {
-      const existing = document.querySelector<HTMLScriptElement>('script[data-orbit-js], script[src="/atolla-avatars/orbit.js"]')
-      if (existing && window.OrbitAvatar) {
-        window.OrbitAvatar.configure({ lite: 24, full: 2, freeze: false })
-        resolve(window.OrbitAvatar)
+  // 同一页只设置一次全局预算。切换角色或滚入新区域时复用引擎，避免让所有头像重新调度。
+  scriptPromise = new Promise<OrbitConstructor>((resolve, reject) => {
+    const initialize = () => {
+      const engine = window.OrbitAvatar
+      if (!engine) {
+        reject(new Error('OrbitAvatar failed to initialize'))
         return
       }
-      const script = existing ?? document.createElement('script')
+      engine.configure({ lite: 24, full: 2, freeze: false })
+      resolve(engine)
+    }
+    if (window.OrbitAvatar) {
+      initialize()
+      return
+    }
+    const existing = document.querySelector<HTMLScriptElement>('script[data-orbit-js], script[src="/atolla-avatars/orbit.js"]')
+    const script = existing ?? document.createElement('script')
+    script.addEventListener('load', initialize, { once: true })
+    script.addEventListener('error', () => reject(new Error('OrbitAvatar script load error')), { once: true })
+    if (!existing) {
       script.src = '/atolla-avatars/orbit.js'
       script.async = true
       script.dataset.orbitJs = 'true'
-      script.addEventListener(
-        'load',
-        () => {
-          if (window.OrbitAvatar) {
-            window.OrbitAvatar.configure({ lite: 24, full: 2, freeze: false })
-            resolve(window.OrbitAvatar)
-          } else {
-            reject(new Error('OrbitAvatar failed to initialize'))
-          }
-        },
-        { once: true },
-      )
-      script.addEventListener('error', () => reject(new Error('OrbitAvatar script load error')), { once: true })
-      if (!existing) document.head.appendChild(script)
-    })
-  }
+      document.head.appendChild(script)
+    }
+  })
   return scriptPromise
 }
 
 export type OrbitAvatarProps = {
   role?: AvatarRole | string
-  /** 兼容旧 color prop，自动映射到对应 Atolla Family 角色 */
+  /** 兼容旧 color prop，自动映射到对应 Lumi 角色 */
   color?: string
   size?: number
+  /** 展示区占满父盒子，渲染分辨率继续由 size 约束。 */
+  fluid?: boolean
   state?: AvatarState | string
   /** 是否启用完整 Canvas 2D 流体玻璃渲染（全局同时最多 2 个） */
   detail?: boolean
@@ -111,14 +110,14 @@ export type OrbitAvatarProps = {
 }
 
 /**
- * Atolla Family 灵动玻璃丝带头像组件。
- * 直接驱动 Atolla-beta 真实 shared/avatar/runtime/orbit.js 引擎，
- * 支持 full（Canvas 2D 流体）/ lite（SVG 光流）/ static 三档自动降级。
+ * Lumi 灵动玻璃丝带头像组件。
+ * 使用官网的 Orbit 运行时，支持完整流体、轻量光流和静态三档。
  */
 export default function OrbitAvatar({
   role,
   color,
   size = 32,
+  fluid = false,
   state = 'idle',
   detail = false,
   priority = true,
@@ -139,14 +138,11 @@ export default function OrbitAvatar({
   const meta = AVATAR_META[resolvedRole]
   const asset = avatarAssetUrl(resolvedRole)
 
-  const stateRef = useRef(resolvedState)
-  const sizeRef = useRef(px)
-  const hueRef = useRef(hue)
-  const facingRef = useRef(facing)
-  stateRef.current = resolvedState
-  sizeRef.current = px
-  hueRef.current = hue
-  facingRef.current = facing
+  // 脚本异步载入期间表情可能已经切换。只保留最近一次提交的参数，避免中断渲染污染实例。
+  const options = useRef({ size: px, state: resolvedState, hue, facing })
+  useEffect(() => {
+    options.current = { size: px, state: resolvedState, hue, facing }
+  }, [px, resolvedState, hue, facing])
 
   useEffect(() => {
     let disposed = false
@@ -156,15 +152,11 @@ export default function OrbitAvatar({
     loadOrbitEngine()
       .then((Engine) => {
         if (disposed || !hostRef.current) return
-        Engine.configure({ lite: 24, full: 2, freeze: false })
         hostRef.current.replaceChildren()
         const inst = new Engine(hostRef.current, {
           variant: resolvedRole,
           asset,
-          size: sizeRef.current,
-          state: stateRef.current,
-          hue: hueRef.current,
-          facing: facingRef.current,
+          ...options.current,
           detail,
           priority,
         })
@@ -201,20 +193,38 @@ export default function OrbitAvatar({
 
   useEffect(() => {
     if (!gaze) return undefined
-    const onMove = (e: PointerEvent) => {
-      instRef.current?.lookAt(e.clientX, e.clientY)
+    let frame: number | null = null
+    let pointerX = 0
+    let pointerY = 0
+    // 高刷鼠标一次刷新内可能产生多次事件，只在绘制前按最新坐标读取一次布局。
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType === 'touch' || !instRef.current?.canLook()) return
+      pointerX = event.clientX
+      pointerY = event.clientY
+      if (frame !== null) return
+      frame = window.requestAnimationFrame(() => {
+        frame = null
+        instRef.current?.lookAt(pointerX, pointerY)
+      })
+    }
+    const cancelMove = () => {
+      if (frame !== null) window.cancelAnimationFrame(frame)
+      frame = null
     }
     const onLeave = () => {
+      cancelMove()
       instRef.current?.resetLook()
     }
     window.addEventListener('pointermove', onMove, { passive: true })
     document.documentElement.addEventListener('pointerleave', onLeave)
     return () => {
+      cancelMove()
       window.removeEventListener('pointermove', onMove)
       document.documentElement.removeEventListener('pointerleave', onLeave)
     }
-  }, [gaze])
+  }, [gaze, resolvedRole])
 
+  const displaySize = fluid ? '100%' : px
   const classes = ['atolla-avatar', glow ? 'is-hero-glow' : '', className].filter(Boolean).join(' ')
 
   return (
@@ -223,8 +233,8 @@ export default function OrbitAvatar({
       style={{
         ['--size' as string]: `${px}px`,
         ['--avatar-glow' as string]: meta.glow,
-        width: px,
-        height: px,
+        width: displaySize,
+        height: displaySize,
       }}
       role={ariaLabel ? 'img' : undefined}
       aria-label={ariaLabel}
@@ -232,7 +242,7 @@ export default function OrbitAvatar({
       data-role={resolvedRole}
       data-state={resolvedState}
     >
-      <span ref={hostRef} className="orbit" style={{ width: px, height: px }} />
+      <span ref={hostRef} className="orbit" style={{ width: displaySize, height: displaySize }} />
       {!ready && (
         <img
           src={asset}

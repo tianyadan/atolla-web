@@ -3,6 +3,11 @@
 'use strict';
 /* Small analytic ribbons: a 3D pose, projected into Canvas 2D. No WebGL or dependency. */
 const TAU=Math.PI*2, SAMPLES=32;
+// 采样角不随时间变化。所有头像共用同一圈坐标，帧内只算形变和透视。
+const circleSamples=Array.from({length:SAMPLES+1},(_,index)=>{
+ const angle=index/SAMPLES*TAU;
+ return {angle,cos:Math.cos(angle),sin:Math.sin(angle)};
+});
 const RIBBONS=[
  {r:103,w:51,tilt:1.05,az:-.68,spin:.35,phase:.35,color:[75,139,246],edge:[189,228,255]},
  {r:103,w:60,tilt:.83,az:.94,spin:-.29,phase:2.1,color:[142,90,234],edge:[227,194,250]},
@@ -17,13 +22,8 @@ const BLOOM={cx:157,cy:183,rx:105,ry:84,angle:.18,
  bow:{x:192,y:84},ribbons:BLOOM_RIBBONS};
 // Orbit 2.0: the flagship folded glass petals are the actual silhouette, not an ellipse crop.
 const ORBIT={cx:160,cy:165,rx:108,ry:100,angle:-.20,shaped:true,ribbons:RIBBONS};
-const ECHO_RIBBONS=[
- {r:91,w:42,tilt:1.0,az:-.66,spin:.29,phase:.6,color:[59,137,255],edge:[184,240,255]},
- {r:93,w:48,tilt:.86,az:.96,spin:-.25,phase:2.2,color:[113,138,255],edge:[224,229,255]},
- {r:104,w:23,tilt:1.2,az:-.24,spin:.21,phase:4.2,color:[61,186,255],edge:[213,249,255]}
-];
-// Coordinates calibrated to the source art in the 320×320 logical canvas.
-const ECHO={cx:166,cy:169,rx:101,ry:100,angle:-.13,ribbons:ECHO_RIBBONS,
+// 耳机的命中范围沿用原始 320 × 320 坐标。Echo 只在原图轮廓内绘制反光。
+const ECHO={shaped:true,
  ears:[{x:59,y:168,rx:40,ry:50,angle:-.10},{x:269,y:148,rx:29,ry:50,angle:-.17}]};
 const PRISM_RIBBONS=[
  {r:100,w:45,tilt:1.03,az:-.61,spin:.29,phase:.4,color:[76,215,184],edge:[208,255,238]},
@@ -65,7 +65,7 @@ function curve(ctx,points,move=true){
  }
  const p=points[points.length-1];ctx.lineTo(p.x,p.y);
 }
-function projectBand(r,t,amount=1,profile=ORBIT){
+function projectBand(r,t,amount=1,profile=ORBIT,split=true){
  // The prior idle geometry completed a turn in ~35s; increase angular motion
  // without increasing frame rate or sample count.
  t*=2.2;
@@ -74,13 +74,13 @@ function projectBand(r,t,amount=1,profile=ORBIT){
  const az=r.az+t*r.spin, tilt=r.tilt+.18*Math.sin(t*.49+r.phase),
   ca=Math.cos(az),sa=Math.sin(az),ct=Math.cos(tilt),st=Math.sin(tilt);
  const points=[];
- for(let i=0;i<=SAMPLES;i++){
-  const a=i/SAMPLES*TAU, c=Math.cos(a),s=Math.sin(a);
+ for(const {angle:a,cos:c,sin:s} of circleSamples){
   const swell=1+.095*Math.cos(a*2+t*.51+r.phase)+.065*Math.sin(3*a-t*.43);
   const radius=r.r*swell, width=r.w*(.39+.61*Math.sin(a*.5+t*.36+r.phase)**2);
   const twist=.40*Math.sin(a*2-t*.57+r.phase), t0=Math.cos(twist),t1=Math.sin(twist);
+  const wave=8*Math.sin(2*a+t*.42+r.phase);
   const edge=k=>{
-   const radial=radius+k*width*t0/2, lift=k*width*t1/2+8*Math.sin(2*a+t*.42+r.phase);
+   const radial=radius+k*width*t0/2, lift=k*width*t1/2+wave;
    const x=c*radial,y=s*radial*ct-lift*st,z=s*radial*st+lift*ct;
    const p=1+z/760;
    return {x:profile.cx+(x*ca-y*sa)*p*amount,y:profile.cy+(x*sa+y*ca)*p*amount,z};
@@ -88,6 +88,8 @@ function projectBand(r,t,amount=1,profile=ORBIT){
   const outer=edge(1),inner=edge(-1);
   points.push({outer,inner,z:(outer.z+inner.z)/2});
  }
+ // 贴图轮廓内只绘整条光带，不需要计算正反面的分割点和深度排序。
+ if(!split)return [{r,points,all:points,az,profile}];
  // The ribbon is split at actual camera-plane crossings; endpoints are interpolated.
  const pieces=[];let current=[];
  const interp=(a,b)=>{const f=a.z/(a.z-b.z),mix=(p,q)=>({x:p.x+(q.x-p.x)*f,y:p.y+(q.y-p.y)*f,z:0});return {outer:mix(a.outer,b.outer),inner:mix(a.inner,b.inner),z:0}};
@@ -104,7 +106,7 @@ function projectBand(r,t,amount=1,profile=ORBIT){
  for(const p of pieces){p.depth=p.points.reduce((sum,v)=>sum+v.z,0)/p.points.length;p.az=az;p.all=points;p.profile=profile;}
  return pieces;
 }
-function paintPiece(ctx,p){
+function paintPiece(ctx,p,liteShine=null){
  const r=p.r, pts=p.points;
  if(pts.length<2)return;
  const az=p.az, dx=Math.cos(az+.85),dy=Math.sin(az+.85),cx=p.profile.cx,cy=p.profile.cy;
@@ -122,8 +124,19 @@ function paintPiece(ctx,p){
   const k=.5+(f-.5)*q;
   return {x:v.outer.x+(v.inner.x-v.outer.x)*k,y:v.outer.y+(v.inner.y-v.outer.y)*k};
  });
- const band=(a,b,style)=>{ctx.beginPath();curve(ctx,row(a));curve(ctx,row(b).reverse(),false);ctx.closePath();ctx.fillStyle=style;ctx.fill()};
+ // 轻量模式沿用原 SVG 的两层填充和细描边，一次构造路径即可完成三次绘制。
+ const band=(start,end,style)=>{
+  ctx.beginPath();
+  curve(ctx,!p.taper&&start===0?pts.map(point=>point.outer):row(start));
+  curve(ctx,(!p.taper&&end===1?pts.map(point=>point.inner):row(end)).reverse(),false);
+  ctx.closePath();ctx.fillStyle=style;ctx.fill();
+ };
  band(0,1,gr);
+ if(liteShine){
+  ctx.fillStyle=liteShine;ctx.fill();
+  ctx.lineWidth=.85;ctx.strokeStyle=rgba(r.edge,.55);ctx.stroke();
+  return;
+ }
  const shine=ctx.createRadialGradient(cx-38,cy-84,4,cx-38,cy-84,116);
  shine.addColorStop(0,rgba(r.edge,.5));shine.addColorStop(.25,rgba(r.edge,.22));shine.addColorStop(1,rgba(r.edge,0));
  band(0,1,shine);
@@ -156,23 +169,23 @@ function surfaceOpacity(state,p){
  const strength=({idle:.40,thinking:.48,working:.50,replying:.48,waiting:.34,success:.52,error:.25,offline:.17})[state]??.40;
  return p.dream?strength*.85:strength;
 }
-function flowArcPath(points){
- const n=v=>v.toFixed(2);
- return points.map((v,i)=>(i?'L':'M')+n(v.x)+' '+n(v.y)).join('');
-}
 function flowStops(edge){
  const hot=edge.map(v=>Math.round(v*.50+255*.50));
  return [[0,edge,0],[.20,edge,.48],[.49,hot,.98],[.76,edge,.60],[1,edge,0]];
 }
-function paintSurfaceLights(ctx,groups,t,p,state){
+function paintSurfaceLights(ctx,groups,t,p,state,overlay=false){
  const intensity=flowIntensity(state);
  if(!intensity)return;
- ctx.save();ctx.globalCompositeOperation='source-atop';ctx.lineCap='round';ctx.lineJoin='round';
+ ctx.save();ctx.globalCompositeOperation=overlay?'source-over':'source-atop';ctx.lineCap='round';ctx.lineJoin='round';
  for(let i=0;i<2;i++){
   const points=flowArc(groups[i][0].all,t,i),a=points[0],b=points.at(-1);
   const gradient=ctx.createLinearGradient(a.x,a.y,b.x,b.y);
   flowStops(p.ribbons[i].edge).forEach(([at,c,alpha])=>gradient.addColorStop(at,rgba(c,alpha)));
-  ctx.strokeStyle=gradient;ctx.beginPath();curve(ctx,points);
+  ctx.strokeStyle=gradient;ctx.beginPath();
+  if(overlay){
+   ctx.moveTo(a.x,a.y);
+   for(let index=1;index<points.length;index++)ctx.lineTo(points[index].x,points[index].y);
+  }else curve(ctx,points);
   // Broad soft rim remains visible at small sizes, thin bright center gives depth.
   ctx.lineWidth=11;ctx.globalAlpha=intensity*.46;ctx.stroke();
   ctx.lineWidth=4.6;ctx.globalAlpha=intensity*.94;ctx.stroke();
@@ -210,41 +223,61 @@ function bowPath(ctx){
  ctx.bezierCurveTo(206,125,200,113,198,100);ctx.bezierCurveTo(190,104,181,99,176,94);
  ctx.bezierCurveTo(138,110,104,114,86,100);ctx.bezierCurveTo(82,96,82,90,86,87);ctx.closePath();
 }
-// Independent accessory compositing, using the exact same shared image, canvas and frame loop.
-function headbandPath(ctx){
- ctx.moveTo(40,123);ctx.bezierCurveTo(52,67,103,35,150,34);ctx.bezierCurveTo(201,33,235,62,247,106);
- ctx.lineTo(232,108);ctx.bezierCurveTo(218,72,188,54,150,55);ctx.bezierCurveTo(108,56,79,83,68,122);ctx.closePath();
-}
-function paintHeadband(ctx,img,p){
- if(!p.ears||!img||!img.width)return;
- ctx.save();ctx.beginPath();headbandPath(ctx);ctx.clip();ctx.drawImage(img,0,0,320,320);ctx.restore();
-}
-function earPath(ctx,e){ctx.ellipse(e.x,e.y,e.rx,e.ry,e.angle,0,TAU)}
-function paintEars(ctx,img,t,p,fx={}){
- if(!p.ears)return;
- const state=fx.state||'idle', active=['working','thinking','replying'].includes(state);
- p.ears.forEach((e,i)=>{
-  const side=i===0?'left':'right', hit=fx[side]||0,hover=fx.hover===side?1:0;
-  const beat=.5+.5*Math.sin(t*(active?5.8:2.1)+i*2.6);
-  const strength=Math.min(1,.15+beat*(active?.53:.22)+hover*.18+hit*.65);
-  ctx.save();ctx.translate(e.x,e.y);
-  const swell=1+beat*(active?.035:.008)+hit*.075;
-  ctx.scale(swell,1+hit*.045);ctx.rotate((i===0?-1:1)*(.015*Math.sin(t*2)+hit*.045));ctx.translate(-e.x,-e.y);
-  ctx.beginPath();earPath(ctx,e);
-  if(img&&img.width){ctx.save();ctx.clip();ctx.drawImage(img,0,0,320,320);ctx.restore();}
-  else{const fallback=ctx.createRadialGradient(e.x-5,e.y-10,3,e.x,e.y,e.ry);fallback.addColorStop(0,'#d6f7ff');fallback.addColorStop(.4,'#5ba5fa');fallback.addColorStop(1,'#394b9f');ctx.fillStyle=fallback;ctx.fill();}
-  // Soft radial light on each cup, plus a narrow luminous rim. No extra blur surface.
-  const glow=ctx.createRadialGradient(e.x,e.y,1,e.x,e.y,e.rx*1.25);
-  glow.addColorStop(0,'rgba(196,250,255,'+(strength*.38)+')');glow.addColorStop(.55,'rgba(95,207,255,'+(strength*.13)+')');glow.addColorStop(1,'rgba(95,207,255,0)');
-  ctx.save();ctx.clip();ctx.fillStyle=glow;ctx.fillRect(e.x-e.rx*1.5,e.y-e.ry*1.5,e.rx*3,e.ry*3);ctx.restore();
-  ctx.strokeStyle='rgba(190,246,255,'+(strength*.66)+')';ctx.lineWidth=1.4+hit*1.4;ctx.beginPath();ctx.ellipse(e.x,e.y,e.rx*.77,e.ry*.77,e.angle,0,TAU);ctx.stroke();
-  // Directional progress arc moves only on the selected / active ear cup.
-  if(active||hit>.02){
-   const start=t*2.2+i*Math.PI;ctx.strokeStyle='rgba(225,253,255,'+(strength*.85)+')';ctx.lineWidth=2;ctx.lineCap='round';
-   ctx.beginPath();ctx.ellipse(e.x,e.y,e.rx*.79,e.ry*.79,e.angle,start,start+1.45+hit*.9);ctx.stroke();
-  }
-  ctx.restore();
- });
+// Echo 的头梁和耳罩之间是透明的。沿外壳画反光，避开深色面罩，不能用球体背面的整条光带填充。
+function paintEcho(ctx,image,phase,state,interaction){
+ if(!image)return;
+ ctx.save();
+ if(interaction){
+  // 展台将原图和反光合并在同一画布，source-atop 保留原图的透明通道。
+  ctx.drawImage(image,0,0,320,320);
+  ctx.globalCompositeOperation='source-atop';
+ }
+ const intensity=flowIntensity(state);
+ const center=158+Math.sin(phase*1.7)*96;
+ const sheen=ctx.createLinearGradient(center-68,0,center+68,0);
+ sheen.addColorStop(0,'rgba(113,208,255,0)');
+ sheen.addColorStop(.32,'rgba(125,215,255,.18)');
+ sheen.addColorStop(.52,'rgba(225,249,255,.65)');
+ sheen.addColorStop(.73,'rgba(166,190,255,.23)');
+ sheen.addColorStop(1,'rgba(132,193,255,0)');
+ ctx.fillStyle=sheen;ctx.strokeStyle=sheen;ctx.lineCap='round';
+ ctx.globalAlpha=intensity;
+ ctx.beginPath();
+ ctx.moveTo(73,122);ctx.bezierCurveTo(105,74,165,53,229,103);
+ ctx.bezierCurveTo(175,76,116,100,77,130);
+ ctx.closePath();
+ ctx.moveTo(78,218);ctx.bezierCurveTo(129,243,207,216,252,185);
+ ctx.bezierCurveTo(210,239,135,253,78,218);
+ ctx.closePath();ctx.fill();
+ ctx.lineWidth=1.45;
+ ctx.beginPath();
+ ctx.moveTo(79,115);ctx.bezierCurveTo(111,73,171,59,224,100);
+ ctx.moveTo(94,227);ctx.bezierCurveTo(158,242,213,215,246,193);
+ ctx.stroke();
+ // 只改变耳罩上的光强，保留原有悬停和点击反馈，轮廓本身不再缩放穿出原图。
+ for(const [index,ear] of ECHO.ears.entries()){
+  const side=index===0?'left':'right';
+  const pulse=interaction?.[side]??0;
+  const hover=interaction?.hover===side ? .16 : 0;
+  const beat=.5+.5*Math.sin(phase*3.1+index*Math.PI);
+  const shine=ctx.createRadialGradient(ear.x,ear.y,0,ear.x,ear.y,ear.rx);
+  shine.addColorStop(0,'rgba(171,244,255,.8)');
+  shine.addColorStop(1,'rgba(114,214,255,0)');
+  ctx.globalAlpha=Math.min(1,(.12+.32*beat+hover+.56*pulse)*intensity);
+  ctx.fillStyle=shine;
+  ctx.beginPath();ctx.ellipse(ear.x,ear.y,ear.rx,ear.ry,ear.angle,0,TAU);ctx.fill();
+  const start=phase*1.9+index*Math.PI;
+  ctx.lineWidth=1.5+pulse;ctx.strokeStyle='#d9faff';
+  ctx.beginPath();ctx.ellipse(ear.x,ear.y,ear.rx*.72,ear.ry*.76,ear.angle,start,start+1.6);
+  ctx.stroke();
+ }
+ if(!interaction){
+  // 首屏由静态 WebP 承载主体，画布只有光。最后统一按原图 alpha 裁切，覆盖所有动画相位。
+  ctx.globalAlpha=1;
+  ctx.globalCompositeOperation='destination-in';
+  ctx.drawImage(image,0,0,320,320);
+ }
+ ctx.restore();
 }
 // Reconstruct the clean dark visor within the source core only in full mode.
 // The original small avatar keeps its baked glasses; the large one draws a separate pair.
@@ -398,10 +431,10 @@ function paintShapedBody(ctx,img,t,p,fx={}){
 }
 function paintFluid(ctx,img,t,amount=1,p=ORBIT,fx={}){
  ctx.clearRect(0,0,320,320);
+ if(p===ECHO){paintEcho(ctx,img,t,fx.state,fx);return;}
  if(p.shaped){paintShapedBody(ctx,img,t,p,fx);return;}
  if(p.dream){paintDreamCloud(ctx,img,t,p,fx);return;}
  if(p.lenses){paintPrismBody(ctx,img,t,p,fx);return;}
- paintHeadband(ctx,img,p);
  const groups=p.ribbons.map(r=>projectBand(r,t,amount,p));
  const pieces=groups.flat().sort((a,b)=>a.depth-b.depth);
  for(const group of groups){const v=group[0];paintPiece(ctx,{...v,points:v.all});}
@@ -409,12 +442,12 @@ function paintFluid(ctx,img,t,amount=1,p=ORBIT,fx={}){
  ctx.save();const {sx,sy}=corePath(ctx,t,p);ctx.clip();
  ctx.scale(1/sx,1/sy);ctx.rotate(-p.angle);ctx.translate(-p.cx,-p.cy);
  for(const v of pieces)if(v.front)paintPiece(ctx,{...v,taper:true});
- ctx.restore();paintSurfaceLights(ctx,groups,t,p,fx.state);paintBow(ctx,img,t,p);paintEars(ctx,img,t,p,fx);
+ ctx.restore();paintSurfaceLights(ctx,groups,t,p,fx.state);paintBow(ctx,img,t,p);
  if(p.lenses){paintVisor(ctx,p);paintGlasses(ctx,t,p,fx);}
  paintSpark(ctx,t,p,fx);
 }
 // A shared, demand-driven 30 FPS scheduler.
-// Full 与 lite 共用唯一调度器，列表只更新 SVG，不创建 Canvas。
+// 动态层共用唯一调度器，离屏时回收绘图缓冲，保留原图和当前相位。
 const SPEED={idle:.62,thinking:1.05,working:1.55,replying:1.24,waiting:.38,success:1.15,error:.16,offline:0};
 const LIVE=new Set();let raf=0,lastFrame=0;
 const now=()=>global.performance?global.performance.now():Date.now();
@@ -428,12 +461,13 @@ function tick(timestamp){
    const energy=a.variant==='spark'?a.energyAt(now()):{charge:0,burst:0};
    const target=(SPEED[a.state]??.62)*(a.variant==='spark'?1.15+energy.charge*.38+energy.burst*.65:1);a.speed+=(target-a.speed)*Math.min(1,dt*4);
    a.phase+=dt*a.speed;
-   if(a.el.dataset.tier==='lite')a.renderLite();else a.renderFluid();
+   if(a.worker)a.requestFrame();
+   else if(a.el.dataset.tier==='lite')a.renderLite();
+   else a.renderFluid();
   }
  }
  if(LIVE.size)raf=global.requestAnimationFrame(tick);
 }
-let serial=0;
 const GAZE=new Set(['idle','waiting','success']);
 // One semantic face vocabulary. Skin geometry contains ONLY eye anchors/scales.
 const STATES={
@@ -484,63 +518,118 @@ function fitFaceShape(variant,shape){
 }
 function eyePath(variant,state){return fitFaceShape(variant,FACE_SHAPES[state]||FACE_SHAPES.idle);}
 function tearPath(variant){return fitFaceShape(variant,TEAR_SHAPE);}
-function liteRingMarkup(p,id){
- // 复用完整渲染的空间曲面与原贴图裁切；不是在贴图上叠一圈白色描边。
- const ellipse='<ellipse cx="'+p.cx+'" cy="'+p.cy+'" rx="'+p.rx+'" ry="'+p.ry+'" transform="rotate('+p.angle*180/Math.PI+' '+p.cx+' '+p.cy+')"/>';
- const image='<image width="320" height="320"/>';
- const band=(i,front)=>'<g class="ribbon-piece" data-band="'+i+'" data-front="'+front+'"><path fill="url(#'+id+'band'+i+')"/><path fill="url(#'+id+'shine)"/><path class="ribbon-rim" fill="none" stroke="'+rgba(p.ribbons[i].edge,.55)+'" stroke-width=".85"/></g>';
- const defs=p.ribbons.map((r,i)=>'<linearGradient class="ribbon-gradient" id="'+id+'band'+i+'" gradientUnits="userSpaceOnUse">'+[[0,r.edge,.62],[.15,r.color,.66],[.44,r.color,.19],[.66,r.color,.26],[.88,r.color,.69],[1,r.edge,.76]].map(([o,c,a])=>'<stop offset="'+o+'" stop-color="'+rgba(c,a)+'"/>').join('')+'</linearGradient>').join('');
- const flowDefs=[0,1].map(i=>'<linearGradient class="glass-flow-gradient" id="'+id+'flow'+i+'" gradientUnits="userSpaceOnUse">'+flowStops(p.ribbons[i].edge).map(([o,c,a])=>'<stop offset="'+o+'" stop-color="'+rgba(c,a)+'"/>').join('')+'</linearGradient>').join('');
- const flowMarkup='<g class="glass-specular-flow" mask="url(#'+id+'silhouette)">'+[0,1].map(i=>'<g class="glass-flow-piece" data-flow-index="'+i+'" fill="none" stroke="url(#'+id+'flow'+i+')" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="11" stroke-opacity=".46"/><path stroke-width="4.6" stroke-opacity=".94"/></g>').join('')+'</g>';
- let accessories='';
- if(p.bow)accessories+='<path d="M86 87C78 69 91 32 119 26C147 17 174 37 185 64C197 62 206 65 210 71C238 52 269 49 283 68C299 90 292 120 276 138C258 159 232 148 217 135C206 125 200 113 198 100C190 104 181 99 176 94C138 110 104 114 86 100C82 96 82 90 86 87Z"/>';
- if(p.ears){accessories+='<path d="M40 123C52 67 103 35 150 34C201 33 235 62 247 106L232 108C218 72 188 54 150 55C108 56 79 83 68 122Z"/>';accessories+=p.ears.map(e=>'<ellipse cx="'+e.x+'" cy="'+e.y+'" rx="'+e.rx+'" ry="'+e.ry+'" transform="rotate('+e.angle*180/Math.PI+' '+e.x+' '+e.y+')"/>').join('');}
- const shaped=p.dream||p.lenses||p.shaped;
- return '<svg class="lite-ring" viewBox="0 0 320 320" aria-hidden="true" focusable="false"><defs>'+defs+flowDefs+'<radialGradient id="'+id+'shine" gradientUnits="userSpaceOnUse" cx="'+(p.cx-38)+'" cy="'+(p.cy-84)+'" r="116"><stop stop-color="'+rgba(p.ribbons[0].edge,.5)+'"/><stop offset=".25" stop-color="'+rgba(p.ribbons[0].edge,.22)+'"/><stop offset="1" stop-color="'+rgba(p.ribbons[0].edge,0)+'"/></radialGradient><clipPath id="'+id+'core">'+ellipse+'</clipPath><clipPath id="'+id+'accessories">'+accessories+'</clipPath><mask id="'+id+'silhouette" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="320" style="mask-type:alpha">'+image+'</mask></defs>'+
- (shaped?image+'<g class="ribbon-back" mask="url(#'+id+'silhouette)" opacity="'+surfaceOpacity('idle',p)+'">': '<g class="ribbon-back">')+p.ribbons.map((_,i)=>band(i,false)).join('')+'</g>'+
- (shaped?'':'<g clip-path="url(#'+id+'core)">'+image+'<g class="ribbon-front">'+p.ribbons.map((_,i)=>band(i,true)).join('')+'</g></g>')+
- flowMarkup+(accessories?'<g clip-path="url(#'+id+'accessories)">'+image+'</g>':'')+'</svg>';
+// 普通头像只更新光带像素。静态原图和表情独立保留，避免每帧拼接、解析 SVG 路径和重新计算样式。
+function createLiteShine(ctx,profile){
+ if(profile===ECHO)return null;
+ const x=profile.cx-38,y=profile.cy-84,edge=profile.ribbons[0].edge;
+ const shine=ctx.createRadialGradient(x,y,0,x,y,116);
+ shine.addColorStop(0,rgba(edge,.5));
+ shine.addColorStop(.25,rgba(edge,.22));
+ shine.addColorStop(1,rgba(edge,0));
+ return shine;
 }
-function ribbonPath(points,taper=false){
- const row=f=>points.map(v=>{let q=taper?Math.max(0,Math.min(1,v.z/32)):1;q=q*q*(3-2*q);const k=.5+(f-.5)*q;return {x:v.outer.x+(v.inner.x-v.outer.x)*k,y:v.outer.y+(v.inner.y-v.outer.y)*k};});
- const n=v=>v.toFixed(2),point=p=>n(p.x)+' '+n(p.y);
- const line=(pts,move)=>{if(!pts.length)return '';let d=(move?'M':'L')+point(pts[0]);for(let i=1;i<pts.length-1;i++)d+='Q'+point(pts[i])+' '+n((pts[i].x+pts[i+1].x)/2)+' '+n((pts[i].y+pts[i+1].y)/2);return d+'L'+point(pts.at(-1));};
- return points.length<2?'':line(row(0),true)+line(row(1).reverse(),false)+'Z';
+function usesSilhouette(profile){
+ return Boolean(profile.shaped||profile.lenses||profile.dream);
 }
+function paintLite(ctx,image,phase,profile,state,shine){
+ ctx.clearRect(0,0,320,320);
+ if(profile===ECHO){paintEcho(ctx,image,phase,state);return;}
+ const masked=usesSilhouette(profile);
+ const groups=profile.ribbons.map(ribbon=>projectBand(ribbon,phase,1,profile,!masked));
+ for(const [band] of groups)paintPiece(ctx,{...band,points:band.all},shine);
+ if(masked){
+  // 先合并三条丝带再统一衰减，不让交叠处偏亮。光斑保持独立亮度，最后沿原图透明度裁剪。
+  ctx.save();
+  ctx.globalCompositeOperation='destination-in';
+  ctx.fillStyle=rgba([0,0,0],surfaceOpacity(state,profile));
+  ctx.fillRect(0,0,320,320);
+  paintSurfaceLights(ctx,groups,phase,profile,state,true);
+  ctx.drawImage(image,0,0,320,320);
+  ctx.restore();
+  return;
+ }
+ // Bloom 和 Spark 有穿过球体的光带。先绘背面，再按原来的椭圆裁剪前景。
+ ctx.save();
+ ctx.beginPath();
+ ctx.ellipse(profile.cx,profile.cy,profile.rx,profile.ry,profile.angle,0,TAU);
+ ctx.clip();
+ ctx.drawImage(image,0,0,320,320);
+ for(const group of groups){
+  for(const piece of group)if(piece.front)paintPiece(ctx,{...piece,taper:true},shine);
+ }
+ ctx.restore();
+ paintSurfaceLights(ctx,groups,phase,profile,state);
+ if(!profile.bow)return;
+ ctx.save();ctx.beginPath();bowPath(ctx);
+ ctx.clip();ctx.drawImage(image,0,0,320,320);ctx.restore();
+}
+// 同一份脚本也供专用绘制线程加载。两个执行环境复用几何、材质、相位和绘制函数。
+if(!global.document){
+ let canvas,context,profile,texture,shine;
+ global.onmessage=({data})=>{
+  if(data.canvas){
+   canvas=data.canvas;
+   texture=data.texture;
+   profile=PROFILES[data.variant];
+   context=canvas.getContext('2d',{alpha:true});
+  }
+  if(data.canvas||canvas.width!==data.pixels){
+   canvas.width=data.pixels;canvas.height=data.pixels;
+   const scale=data.pixels/320;
+   context.setTransform(scale,0,0,scale,0,0);
+   shine=createLiteShine(context,profile);
+  }
+  paintLite(context,texture,data.phase,profile,data.state,shine);
+  global.postMessage('painted');
+ };
+ return;
+}
+const runtimeUrl=document.currentScript?.src;
+// 只有大尺寸展示头像需要独立线程。限制为一个，避免小头像抢占线程和重复解码原图。
+let workerOwner=null;
 const ACTIVE=new Set(['thinking','working','replying','waiting','success','error']);
 const SUPPORTS_LAYERS=typeof global.requestAnimationFrame==='function'&&typeof global.cancelAnimationFrame==='function';
 const INSTANCES=new Set();let limit=8,fullLimit=1,paused=false,scheduled=false;
 const reduced=global.matchMedia?global.matchMedia('(prefers-reduced-motion: reduce)'):null;
 function refresh(){
  scheduled=false;
- const all=[...INSTANCES],eligible=all.filter(a=>!paused&&!document.hidden&&!(reduced&&reduced.matches)&&a.visible&&a.state!=='offline');
- const fullCandidates=SUPPORTS_LAYERS?eligible.filter(a=>a.detail&&a.size>=80).sort((a,b)=>Number(b.priority)-Number(a.priority)):[];
- const selected=new Set(fullCandidates.slice(0,fullLimit));
- // Release no-longer-selected canvases before allocating replacements.
- for(const a of all)if(!selected.has(a)&&a.canvas)a.detachFluid();
- const full=new Set();
- for(const a of selected)if(a.attachFluid())full.add(a);
- const liteCandidates=eligible.filter(a=>!full.has(a)&&a.size>=24).sort((a,b)=>
-  Number(b.priority)-Number(a.priority)||Number(ACTIVE.has(b.state))-Number(ACTIVE.has(a.state)));
- const lite=new Set(liteCandidates.slice(0,limit));
- for(const a of all){
-  const tier=full.has(a)?'full':lite.has(a)?'lite':'static';
-  a.el.dataset.tier=tier;a.el.dataset.paused=String(paused||document.hidden||!a.visible);
-  if(tier!=='full')a.detachFluid();
-  if(tier==='lite'){a.prepareLite();LIVE.add(a);}else if(tier!=='full')LIVE.delete(a);
-  if(tier==='static'||!GAZE.has(a.state))a.resetLook();
+ const animate=SUPPORTS_LAYERS&&!paused&&!document.hidden&&!reduced?.matches;
+ const eligible=animate?[...INSTANCES].filter(avatar=>
+  avatar.visible&&avatar.state!=='offline'&&avatar.image.complete&&avatar.image.naturalWidth
+ ):[];
+ const full=new Set(eligible.filter(avatar=>avatar.detail&&avatar.size>=80)
+  .sort((first,second)=>Number(second.priority)-Number(first.priority)).slice(0,fullLimit));
+ const lite=new Set(eligible.filter(avatar=>!full.has(avatar)&&avatar.size>=24)
+  .sort((first,second)=>Number(second.priority)-Number(first.priority)||
+   Number(ACTIVE.has(second.state))-Number(ACTIVE.has(first.state))).slice(0,limit));
+ // 先回收旧视区的缓冲。进入视区的其他头像不应触发整页重建、重画。
+ for(const avatar of INSTANCES){
+  if(!full.has(avatar)&&!lite.has(avatar))avatar.detachFluid();
+  const inactive=String(paused||document.hidden||!avatar.visible);
+  if(avatar.el.dataset.paused!==inactive)avatar.el.dataset.paused=inactive;
  }
+ for(const avatar of full)if(!avatar.attachFluid('full'))full.delete(avatar);
+ for(const avatar of lite)if(!avatar.attachFluid('lite'))lite.delete(avatar);
  if(LIVE.size&&!document.hidden)startLoop();else stopLoop();
  if(typeof OrbitAvatar.onBudget==='function')OrbitAvatar.onBudget({full:full.size,lite:lite.size,total:INSTANCES.size});
 }
 function schedule(){if(scheduled)return;scheduled=true;Promise.resolve().then(refresh);}
 const io=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{for(const e of entries){const a=e.target._orbit;if(a)a.visible=e.isIntersecting}schedule()},{rootMargin:'0px'}):null;
+// 流式布局下 512 是标称尺寸。按实际显示宽度分配像素，不在动画循环读取布局。
+const resizeObserver=typeof ResizeObserver==='function'?new ResizeObserver(entries=>{
+ for(const entry of entries){
+  const avatar=entry.target._orbit;
+  if(!avatar||!entry.contentRect.width)continue;
+  avatar.displayWidth=entry.contentRect.width;
+  if(avatar.visible)schedule();
+ }
+}):null;
 document.addEventListener('visibilitychange',schedule);if(reduced){if(reduced.addEventListener)reduced.addEventListener('change',schedule);else if(reduced.addListener)reduced.addListener(schedule)}
 class OrbitAvatar{
 constructor(el,{size=32,state='idle',hue=0,detail=false,priority=false,asset=null,variant='orbit',facing='right'}={}){
-this.el=el;this.variant=Object.prototype.hasOwnProperty.call(PROFILES,variant)?variant:'orbit';this.profile=PROFILES[this.variant];asset=asset||this.variant+'.webp';el.dataset.variant=this.variant;this.id='orbit'+(++serial)+'-';this.asset=asset;this.size=size;this.detail=detail;this.priority=priority;this.visible=!io;this.canvas=null;this.ctx=null;this.phase=.05;this.dreamAwakeUntil=0;this.dreamWakeAt=-1e9;this.dreamVisualAwake=null;this.lastDreamPaint=-1e9;this.energyStart=null;this.energyBurstAt=-1e9;this.energyStrength=0;this.earPulse={left:-1e9,right:-1e9};this.earHover=null;this.glassPulse={left:-1e9,right:-1e9,bridge:-1e9};this.glassHover=null;this.speed=Object.prototype.hasOwnProperty.call(SPEED,state)?SPEED[state]:.62;el._orbit=this;el.classList.add('orbit');el.style.setProperty('--size',size+'px');el.dataset.tier='static';
+this.el=el;this.variant=Object.prototype.hasOwnProperty.call(PROFILES,variant)?variant:'orbit';this.profile=PROFILES[this.variant];asset=asset||this.variant+'.webp';el.dataset.variant=this.variant;this.size=size;this.detail=detail;this.priority=priority;this.visible=!io;this.canvas=null;this.ctx=null;this.phase=.05;this.dreamAwakeUntil=0;this.dreamWakeAt=-1e9;this.dreamVisualAwake=null;this.lastDreamPaint=-1e9;this.energyStart=null;this.energyBurstAt=-1e9;this.energyStrength=0;this.earPulse={left:-1e9,right:-1e9};this.earHover=null;this.glassPulse={left:-1e9,right:-1e9,bridge:-1e9};this.glassHover=null;this.speed=Object.prototype.hasOwnProperty.call(SPEED,state)?SPEED[state]:.62;el._orbit=this;el.classList.add('orbit');el.style.setProperty('--size',size+'px');el.dataset.tier='static';
 el.innerHTML='<span class="orientation"><span class="whole"><span class="skin"><img alt="" decoding="async" draggable="false"></span><svg class="face" viewBox="0 0 1000 1000" aria-hidden="true"><g class="eyes"><path/><path/></g><g class="tears"><path/><path/></g></svg></span></span>';
-this.skin=el.querySelector('.skin');this.face=el.querySelector('.face');this.image=el.querySelector('img');this.image.src=asset;this.setFacing(facing);this.setHue(hue);this.setState(state);INSTANCES.add(this);if(io)io.observe(el);schedule();
+this.skin=el.querySelector('.skin');this.face=el.querySelector('.face');this.image=el.querySelector('img');this.image.addEventListener('load',schedule);this.image.src=asset;this.setFacing(facing);this.setHue(hue);this.setState(state);INSTANCES.add(this);io?.observe(el);resizeObserver?.observe(el);schedule();
 }
 setFacing(facing='right'){
  this.facing=facing==='left'?'left':'right';this.mirrored=this.facing!==NATIVE_FACING[this.variant];
@@ -552,31 +641,89 @@ setFacing(facing='right'){
 // Side parameters are always screen-relative; convert once to source-art coordinates.
 nativeSide(side){return this.mirrored?(side==='left'?'right':side==='right'?'left':side):side;}
 nativeX(clientX,r){const x=(clientX-r.left)/r.width*320;return this.mirrored?320-x:x;}
-prepareLite(){
- if(!this.liteSvg){this.skin.insertAdjacentHTML('beforeend',liteRingMarkup(this.profile,this.id));this.liteSvg=this.skin.querySelector('.lite-ring');for(const image of this.liteSvg.querySelectorAll('image')){image.setAttribute('href',this.asset);image.setAttributeNS('http://www.w3.org/1999/xlink','xlink:href',this.asset);}this.liteBands=Array.from(this.liteSvg.querySelectorAll('.ribbon-piece'),g=>({i:Number(g.dataset.band),front:g.dataset.front==='true',paths:g.querySelectorAll('path')}));this.liteGradients=Array.from(this.liteSvg.querySelectorAll('.ribbon-gradient'));this.liteFlow=Array.from(this.liteSvg.querySelectorAll('.glass-flow-piece'),g=>g.querySelectorAll('path'));this.liteFlowGradients=Array.from(this.liteSvg.querySelectorAll('.glass-flow-gradient'));this.liteFlowGroup=this.liteSvg.querySelector('.glass-specular-flow');this.liteBack=this.liteSvg.querySelector('.ribbon-back');}
- this.renderLite();
-}
 renderLite(){
- if(!this.liteSvg)return;
- const groups=this.profile.ribbons.map(r=>projectBand(r,this.phase,1,this.profile));
- for(const {i,front,paths} of this.liteBands){const group=groups[i];const d=front?group.filter(v=>v.front).map(v=>ribbonPath(v.points,true)).join(''):ribbonPath(group[0].all);for(const path of paths)path.setAttribute('d',d);}
- this.liteGradients.forEach((g,i)=>{const az=groups[i][0].az+.85,dx=Math.cos(az)*140,dy=Math.sin(az)*140;g.setAttribute('x1',this.profile.cx-dx);g.setAttribute('y1',this.profile.cy-dy);g.setAttribute('x2',this.profile.cx+dx);g.setAttribute('y2',this.profile.cy+dy);});
- // All effects use the same frame/scheduler and already-projected geometry.
- this.liteFlowGroup.setAttribute('opacity',flowIntensity(this.state));
- if(this.profile.shaped||this.profile.dream||this.profile.lenses)this.liteBack.setAttribute('opacity',surfaceOpacity(this.state,this.profile));
- for(let i=0;i<this.liteFlow.length;i++){
-  const points=flowArc(groups[i][0].all,this.phase,i),d=flowArcPath(points),a=points[0],b=points.at(-1),g=this.liteFlowGradients[i];
-  for(const path of this.liteFlow[i])path.setAttribute('d',d);
-  g.setAttribute('x1',a.x);g.setAttribute('y1',a.y);g.setAttribute('x2',b.x);g.setAttribute('y2',b.y);
+ paintLite(this.ctx,this.image,this.phase,this.profile,this.state,this.liteShine);
+}
+requestFrame(){
+ // 同时最多有一帧在途。慢设备跳过过期帧，下一帧直接使用最新相位，不排队回放。
+ if(this.framePending)return;
+ this.framePending=true;
+ this.worker.postMessage({phase:this.phase,state:this.state,pixels:this.pixels});
+}
+startWorker(canvas){
+ if(workerOwner||this.workerDisabled||this.size<256||!runtimeUrl||!global.Worker||
+    !global.createImageBitmap||!canvas.transferControlToOffscreen)return false;
+ try{
+  const worker=new global.Worker(runtimeUrl,{name:'Lumi'});
+  this.worker=worker;
+  workerOwner=this;
+  this.framePending=true;
+  const fallback=error=>{
+   if(this.worker!==worker)return;
+   error?.preventDefault?.();
+   // 已转交的画布不能重新 getContext。释放它，再用相同绘制函数在主线程恢复。
+   this.workerDisabled=true;
+   this.detachFluid();
+   schedule();
+  };
+  worker.onerror=fallback;
+  worker.onmessageerror=fallback;
+  worker.onmessage=()=>{
+   if(this.worker!==worker)return;
+   this.framePending=false;
+   if(!usesSilhouette(this.profile)&&!this.image.style.visibility)this.image.style.visibility='hidden';
+  };
+  const surface=canvas.transferControlToOffscreen();
+  Promise.resolve().then(()=>global.createImageBitmap(this.image)).then(texture=>{
+   // 解码完成前用户可能已经切换形象或离开首屏。
+   if(this.worker!==worker){texture.close();return;}
+   worker.postMessage({canvas:surface,texture,variant:this.variant,phase:this.phase,
+    state:this.state,pixels:this.pixels},[surface,texture]);
+  }).catch(fallback);
+  return true;
+ }catch{
+  this.workerDisabled=true;
+  if(this.worker){
+   this.worker.terminate();this.worker=null;workerOwner=null;
+  }
+  return false;
  }
 }
-attachFluid(){
- if(this.canvas)return true;
+attachFluid(tier){
+ const isLite=tier==='lite';
+ // 大图只光栅化流光。按显示尺寸匹配高分屏，并约束单张画布的像素上限。
+ const pixels=isLite?Math.min(1024,Math.ceil((this.displayWidth||this.size)*(global.devicePixelRatio||1))):320;
+ if(this.canvas&&this.el.dataset.tier!==tier)this.detachFluid();
+ if(this.canvas&&this.pixels===pixels)return true;
+ this.pixels=pixels;
+ if(this.worker)return true;
  try{
-  const c=document.createElement('canvas');c.className='fluid-canvas';c.width=320;c.height=320;c.setAttribute('aria-hidden','true');
-  const ctx=c.getContext('2d',{alpha:true});if(!ctx)return false;
-  this.canvas=c;this.ctx=ctx;this.skin.appendChild(c);LIVE.add(this);this.renderFluid();return true;
- }catch(e){this.detachFluid();return false;}
+  if(!this.canvas){
+   const canvas=document.createElement('canvas');
+   canvas.className='fluid-canvas';
+   canvas.setAttribute('aria-hidden','true');
+   const threaded=isLite&&this.startWorker(canvas);
+   if(!threaded){
+    this.ctx=canvas.getContext('2d',{alpha:true});
+    if(!this.ctx)return false;
+   }
+   this.canvas=canvas;
+   this.skin.appendChild(canvas);
+   this.el.dataset.tier=tier;
+   LIVE.add(this);
+   if(threaded)return true;
+  }
+  this.canvas.width=pixels;this.canvas.height=pixels;
+  this.ctx.setTransform(pixels/320,0,0,pixels/320,0,0);
+  this.liteShine=isLite?createLiteShine(this.ctx,this.profile):null;
+  // 第一帧已经可见之后才能隐藏底图，否则重新进入视区时会闪烁。
+  if(isLite)this.renderLite();else this.renderFluid();
+  this.image.style.visibility=isLite&&usesSilhouette(this.profile)?'':'hidden';
+  return true;
+ }catch{
+  // 显存不足或上下文不可用时保持静态原图与表情，避免一个头像阻断其他实例。
+  this.detachFluid();return false;
+ }
 }
 renderFluid(){if(!this.ctx)return;const glass=this.variant==='prism',p=glass?this.glassPulse:this.earPulse,time=now(),energy=this.variant==='spark'?this.energyAt(time):{charge:0,burst:0};
  paintFluid(this.ctx,this.image.complete&&this.image.naturalWidth?this.image:null,this.phase,1-energy.charge*.055+energy.burst*.035,this.profile,{state:this.state,charge:energy.charge,burst:energy.burst,sleeping:this.variant==='dream'&&this.isDreamSleeping(time),wake:this.variant==='dream'?Math.max(0,1-(time-this.dreamWakeAt)/850):0,mirrored:this.mirrored,hover:glass?this.glassHover:this.earHover,left:Math.max(0,1-(time-p.left)/850),right:Math.max(0,1-(time-p.right)/850),bridge:glass?Math.max(0,1-(time-p.bridge)/700):0});}
@@ -625,7 +772,20 @@ tapEar(side){
  if(this.variant!=='echo'||this.el.dataset.tier!=='full'||!this.visible||document.hidden||paused||!['left','right'].includes(side))return false;
  this.earPulse[this.nativeSide(side)]=now();return true;
 }
-detachFluid(){this.earHover=null;this.glassHover=null;this.cancelCharge();this.clearDreamWake();if(!this.canvas)return;LIVE.delete(this);this.canvas.remove();this.canvas.width=0;this.canvas.height=0;this.canvas=null;this.ctx=null;if(!LIVE.size)stopLoop();}
+detachFluid(){
+ if(!this.canvas)return;
+ LIVE.delete(this);
+ this.el.dataset.tier='static';this.image.style.visibility='';
+ this.earHover=null;this.glassHover=null;this.cancelCharge();this.clearDreamWake();this.resetLook();
+ if(this.worker){
+  // 画布控制权已转移，主线程不能再写入宽高，终止绘制线程时一并回收。
+  this.worker.terminate();this.worker=null;workerOwner=null;
+ }else{
+  this.canvas.width=0;this.canvas.height=0;
+ }
+ this.canvas.remove();
+ this.canvas=null;this.ctx=null;this.liteShine=null;
+}
 setState(state){
  const next=Object.prototype.hasOwnProperty.call(STATES,state)?state:'idle';
  if(this.state!==next){this.clearDreamWake();this.cancelCharge();}
@@ -639,14 +799,24 @@ setState(state){
 setHue(hue){hue=Number(hue)||0;this.el.dataset.hue=String(hue);this.el.style.setProperty('--h',hue+'deg');return this;}
 setSize(size){this.size=Math.max(16,Number(size)||32);this.el.style.setProperty('--size',this.size+'px');schedule();return this;}
 canLook(){return GAZE.has(this.state)&&!this.isDreamSleeping()&&this.visible&&!document.hidden&&!paused&&!(reduced&&reduced.matches)&&this.el.dataset.tier!=='static'&&this.priority;}
-resetLook(){this.el.style.setProperty('--gx','0px');this.el.style.setProperty('--gy','0px');}
-look(x,y){if(!this.canLook())return false;const radius=this.variant==='prism'?Math.min(7,this.size*.024):Math.min(15,this.size*.053),length=Math.hypot(x,y),factor=length>radius?radius/length:1;this.el.style.setProperty('--gx',(x*factor*(this.mirrored?-1:1)).toFixed(2)+'px');this.el.style.setProperty('--gy',(y*factor).toFixed(2)+'px');return true;}
+resetLook(){this.face.style.removeProperty('--gx');this.face.style.removeProperty('--gy');}
+look(x,y){if(!this.canLook())return false;const radius=this.variant==='prism'?Math.min(7,this.size*.024):Math.min(15,this.size*.053),length=Math.hypot(x,y),factor=length>radius?radius/length:1;this.face.style.setProperty('--gx',(x*factor*(this.mirrored?-1:1)).toFixed(2)+'px');this.face.style.setProperty('--gy',(y*factor).toFixed(2)+'px');return true;}
 lookAt(clientX,clientY){if(!this.canLook())return false;const r=this.el.getBoundingClientRect();return this.look((clientX-r.left-r.width/2)*.12,(clientY-r.top-r.height/2)*.12);}
-destroy(){this.detachFluid();LIVE.delete(this);if(io)io.unobserve(this.el);INSTANCES.delete(this);delete this.el._orbit;this.el.replaceChildren();schedule();}
+destroy(){
+ this.image.removeEventListener('load',schedule);
+ io?.unobserve(this.el);resizeObserver?.unobserve(this.el);
+ this.detachFluid();INSTANCES.delete(this);
+ delete this.el._orbit;this.el.replaceChildren();schedule();
+}
 static configure({lite=8,full=1,freeze=false}={}){limit=Math.max(0,Math.min(24,lite|0));fullLimit=Math.max(0,Math.min(2,full|0));paused=!!freeze;schedule();}
 }
-OrbitAvatar.states=STATES;OrbitAvatar.expressionFor=eyePath;OrbitAvatar.tearsFor=tearPath;OrbitAvatar.variants=["orbit", "bloom", "echo", "prism", "spark", "dream", "crown", "sprout", "nova", "purr", "luna", "tide", "ember", "oasis", "frost", "aegis"];OrbitAvatar.fluidStats=()=>{const canvases=[...LIVE].filter(a=>a.canvas).length;return {canvases,bufferBytes:canvases*320*320*4,targetFPS:30};};global.OrbitAvatar=OrbitAvatar;
-})(window);
+OrbitAvatar.states=STATES;OrbitAvatar.expressionFor=eyePath;OrbitAvatar.tearsFor=tearPath;OrbitAvatar.variants=["orbit", "bloom", "echo", "prism", "spark", "dream", "crown", "sprout", "nova", "purr", "luna", "tide", "ember", "oasis", "frost", "aegis"];OrbitAvatar.fluidStats=()=>{
+ let bufferBytes=0;
+ for(const {pixels} of LIVE)bufferBytes+=pixels*pixels*4;
+ return {canvases:LIVE.size,bufferBytes,targetFPS:30};
+};
+global.OrbitAvatar=OrbitAvatar;
+})(typeof window==='undefined'?globalThis:window);
 
 
 

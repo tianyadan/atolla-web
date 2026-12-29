@@ -1,6 +1,6 @@
 ## Overview
 
-An agent = **a local AI engine** + name, role, animated Atolla Family avatar, workspace, permission policy and skills. Start from a Talent Market template or define everything yourself. Try it live:
+An agent = **a local AI engine** + name, role, animated Lumi avatar, workspace, permission policy and skills. Start from a Talent Market template or define everything yourself. Try it live:
 
 <!-- demo:agent-studio -->
 
@@ -11,7 +11,7 @@ Open the Talent Market
         ↓
 Pick a template or go custom
         ↓
-Choose engine + Atolla Family skin + workspace
+Choose engine + Lumi skin + workspace
         ↓
 Write persona, permission policy and starter skills
         ↓
@@ -32,9 +32,9 @@ The Talent Market ships six official templates:
 > [!NOTE]
 > Templates are a starting point; they don't grant external tools or accounts. The engine must be installed and signed in. New agents can stay ungrouped.
 
-## Atolla Family animated identities
+## Lumi animated identities
 
-Every agent carries an **Atolla Family fluid glass-ribbon identity** (default **Orbit 2.0**, **16 skins** in total). Powered by a shared Canvas 2D engine with specular glass reflections, eye tracking and 8 live states:
+Every agent carries a **Lumi fluid glass-ribbon identity** (default **Orbit 2.0**, **16 skins** in total). Powered by a shared Canvas 2D engine with specular glass reflections, eye tracking and 8 live states:
 
 | State | Look |
 | --- | --- |

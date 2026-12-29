@@ -1,4 +1,4 @@
-/* Shared component: one capped detail renderer, no WebGL, no list canvas. */
+/* Shared component: only visible avatars keep a drawing surface. */
 .orbit{position:relative;display:inline-block;flex:none;vertical-align:middle;width:var(--size,32px);height:var(--size,32px);--h:0deg;--period:5s;--amp:1.5%;--shine:.55;--gx:0px;--gy:0px;isolation:isolate}
 .orbit .whole{transform-origin:50% 53%;animation:orbit-float var(--period) ease-in-out infinite}
 .orbit .skin{transform-origin:50% 51%;animation:orbit-skin var(--period) ease-in-out infinite;filter:hue-rotate(var(--h))}
@@ -34,7 +34,7 @@
 @keyframes orbit-shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
 
 
-/* Full mode paints one fixed-size canvas. List mode uses bounded SVG surfaces. */
+/* Full mode uses fixed-size canvases. Lite surfaces track the displayed size. */
 .orbit .fluid-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block}
 .orbit[data-tier="full"] .skin>img{visibility:hidden}
 .orbit[data-tier="full"] .skin{animation:none}
@@ -66,19 +66,15 @@
 .orbit[data-variant="dream"] .eyes path{stroke:#dfedff;stroke-width:26}
 .orbit[data-variant="dream"][data-tier="full"] .eyes path{filter:drop-shadow(0 0 10px #a2c7ff)}
 
-/* V3.1：身体固定，SVG 曲面独立扭转；眼睛始终位于皮肤/配件上方。 */
+/* 轻量模式下光带独立扭转，表情始终位于皮肤和配件上方。 */
 .orbit .eyes path{stroke-width:27;stroke-linejoin:round}
 .orbit[data-variant="prism"] .eyes path{stroke-width:27}
 .orbit[data-variant="spark"] .eyes path{stroke-width:27}
 .orbit[data-variant="dream"] .eyes path{stroke-width:27}
 .orbit[data-tier="lite"] .whole{animation:none}
 .orbit[data-tier="lite"] .skin{animation:none}
-.orbit .lite-ring{display:none;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
-.orbit[data-tier="lite"] .lite-ring{display:block}
-.orbit[data-tier="lite"] .skin>img{visibility:hidden}
-.orbit .ribbon-piece{pointer-events:none}
-.orbit[data-state="offline"] .lite-ring,.orbit[data-paused="true"] .lite-ring{display:none}
-@media(prefers-reduced-motion:reduce){.orbit .lite-ring{display:none!important}}
+.orbit[data-tier="lite"] .skin{contain:paint}
+.orbit[data-tier="lite"] .fluid-canvas{transform:translateZ(0)}
 
 .orbit .tears{display:none}
 .orbit[data-state="error"] .tears{display:block}

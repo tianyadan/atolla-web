@@ -1,0 +1,116 @@
+.landing {
+  --night: #06070c;
+  --muted: #b2b8c6;
+  --edge: rgb(255 255 255 / 20%);
+  --nav-h: clamp(68px, 8svh, 88px);
+  --hero-width: min(90%, 1570px);
+  --content: min(86%, 1260px);
+  --ink: #f8f9fd;
+  --ink-faint: #9da5b7;
+  background: var(--night);
+  color: var(--ink);
+  overflow: clip;
+}
+:where(.landing main) :where(h1,h2,h3,p,ul) { margin: 0 }
+.landing main :is(a,button) {
+  cursor: pointer; touch-action: manipulation;
+  transition: color .2s, background-color .2s, transform .2s, box-shadow .2s, border-color .2s;
+}
+:where(.landing main) button { padding: 0 }
+.landing main button:disabled { cursor: default }
+.landing main :is(a,button):active:not(:disabled) { transform: scale(.98) }
+.landing :is(a,button):focus-visible { outline: 3px solid #b1d3ff; outline-offset: 3px }
+.landing main svg { flex: none }
+.landing [hidden], .site-nav__drawer[hidden] { display: none }
+.landing .wrap { width: var(--content); margin-inline: auto }
+.landing [id] { scroll-margin-top: 22px }
+.landing .site-nav-bar:not(.is-scrolled):not(.is-open) { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none }
+.landing .site-nav { width: var(--hero-width); grid-template-columns: 1fr auto 1fr; gap: 22px }
+.landing .site-nav__brand { justify-self: start; font-size: clamp(23px, 2vw, 34px); letter-spacing: -.04em }
+.landing .brand-logo { width: 1.45em; height: auto; border-radius: 26% }
+.landing .site-nav__center { gap: clamp(20px, 2.6vw, 46px); font-size: clamp(15px, 1.12vw, 19px); font-weight: 500; color: #d3d7e1 }
+.landing .site-nav__center a { display: inline-flex; align-items: center; min-height: 44px }
+.landing .site-nav__right { justify-self: end; gap: 12px }
+.landing .site-nav__github { order: -1; border: 0; padding: 0; width: 44px; height: 44px; justify-content: center }
+.landing .site-nav__lang { border: 0; padding: 0; background: none }
+.landing .site-nav__lang::before { content: ''; width: 1px; height: 18px; background: #fff4; margin-right: 8px }
+.landing .site-nav__lang button { background: none; font-size: 15px; min-height: 44px; min-width: 40px; border-radius: 8px }
+.landing .site-nav__cta { display: none }
+.landing .site-footer__cols :is(a,button) { display: inline-flex; align-items: center; min-height: 34px }
+.landing .site-footer__cols ul { gap: 0 }
+.landing .site-footer__tagline { color: var(--muted) }
+.landing .site-footer__cols a:hover { color: white }
+
+/* 边缘高光和磨砂分层，文字保持清晰。没有 backdrop-filter 的浏览器使用更深底色。 */
+.glass {
+  position: relative; isolation: isolate; border: 1px solid #c2c8df91;
+  background: linear-gradient(133deg,#ffffff18,transparent 38%,#c2dcff0a 70%,#e0e5ff18), #111621a8;
+  box-shadow: inset 0 0 0 2px #ffffff1a, inset 0 2px 3px #ffffff70, inset 0 -2px 5px #bcceff38,
+    inset 0 0 22px #bbc8ff0f, 0 25px 55px #0007,0 2px 6px #000a;
+  -webkit-backdrop-filter: blur(24px) saturate(130%); backdrop-filter: blur(24px) saturate(130%);
+}
+.glass::after {
+  content: ''; position: absolute; border-radius: inherit; inset: -1px; padding: 2px; pointer-events: none;
+  background: linear-gradient(140deg,#fff 1%, #e4e9ff1a 12%, #abbfee88 24%, #ffffff10 50%, #fff 64%, #a5bcff26 76%,#fff);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+@supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) {
+  .landing .glass { background-color: #181b27 }
+}
+@supports not ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
+  .glass::after { display: none }
+}
+.pearl {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5em; min-height: 48px;
+  background: linear-gradient(173deg,#fff,#e2e2e7 90%); color: #090a0d; padding: .72em 1.4em; border-radius: 999px;
+  line-height: 1.4; font-weight: 590; box-shadow: inset 0 1px 3px white, 0 0 20px #dbe7ff0f;
+}
+.pearl:hover { transform: translateY(-2px); background: #fff; box-shadow: 0 4px 24px #dbe7ff21 }
+.pearl svg { width: 1.25em; height: 1.25em }
+.guide-link { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; font-size: 16px; color: #c1d5ff; font-weight: 520 }
+.guide-link:hover { color: #fff }
+.guide-link svg { transition: transform .2s }
+.guide-link:hover svg { transform: translateX(4px) }
+.chapter {
+  position: relative; display: grid; align-items: center; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  gap: clamp(50px, 8vw, 130px); padding-block: clamp(92px, 10.5vw, 175px);
+}
+.devices, .hosting { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr) }
+.chapter-copy .kicker { font-weight: 550; color: #a6bdfc; font-size: 16px; margin-bottom: 16px }
+.chapter-copy h2, .download-band h2 { font-size: clamp(38px, 4.1vw, 68px); font-weight: 640; letter-spacing: -.052em; line-height: 1.18; text-wrap: balance }
+.chapter-copy > p:not(.kicker) { font-size: clamp(17px, 1.3vw, 21px); line-height: 1.8; margin: 24px 0 16px; color: var(--muted); text-wrap: pretty }
+@media (max-width: 1050px) {
+  .landing { --content: 90% }
+  .landing .site-nav__center { font-size: 14px; gap: 18px }
+}
+@media (max-width: 900px) {
+  .landing { --nav-h: 64px }
+  .landing .site-nav { grid-template-columns: auto 1fr }
+  .landing .site-nav-bar.is-open { background: #0b0d17f5 }
+  .landing .site-nav__drawer.is-open { overflow-y: auto; max-height: calc(100dvh - var(--nav-h)) }
+  .landing .site-nav__drawer a { min-height: 44px }
+  .landing .site-footer__cols :is(a,button) { min-height: 44px }
+}
+@media (max-width: 840px) {
+  .chapter { grid-template-columns: 1fr; gap: 44px; padding-block: 78px }
+  .chapter-copy { max-width: 590px }
+}
+@media (max-width: 580px) {
+  .landing .glass { -webkit-backdrop-filter: blur(15px); backdrop-filter: blur(15px) }
+  .landing .site-nav__brand { font-size: 21px }
+  .landing .site-nav__right { gap: 5px }
+  .chapter { padding-block: 60px; gap: 36px }
+  .chapter-copy h2, .download-band h2 { font-size: clamp(34px, 8vw, 44px) }
+  .chapter-copy > p:not(.kicker) { font-size: 16px; margin-top: 18px }
+  .pearl { padding: 12px 17px }
+}
+@media (max-width: 370px) {
+  .pearl { padding-inline: 12px }
+}
+/* 这两个面板的最底层完全不透明，背后的模糊不会透出，在手机上也无需创建滤镜层。 */
+.landing :is(.mac-surface, .access-pass).glass { -webkit-backdrop-filter: none; backdrop-filter: none }
+@media (prefers-reduced-motion: reduce) {
+  .landing *, .landing *::before, .landing *::after { animation: none !important; transition: none !important }
+}

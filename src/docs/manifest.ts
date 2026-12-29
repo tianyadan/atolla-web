@@ -45,7 +45,7 @@ export const DOC_GROUPS: DocGroup[] = [
     title: { zh: '核心功能详解', en: 'Features' },
     items: [
       item('3-1-multi-engine', ['多引擎统一编排', '三家引擎，一个入口：输出归一、会话独立、无需来回切换。'], ['Unified multi-engine', 'Three engines, one entry: normalized output, isolated sessions, no switching.']),
-      item('3-2-agents', ['数字员工、Atolla Family 灵动形象与技能商店', '招聘、定制、权限与技能：打造属于你的智能体。'], ['Agents, Atolla Family & skills', 'Hire, customize, scope and skill up your own agents.']),
+      item('3-2-agents', ['数字员工、Lumi 灵动形象与技能商店', '招聘、定制、权限与技能：打造属于你的智能体。'], ['Agents, Lumi & skills', 'Hire, customize, scope and skill up your own agents.']),
       item('3-3-collaboration', ['多员工协作：@ 委托、群聊与流程编排', '从一次性会签到多角色讨论，再到可视化 DAG 流程。'], ['Multi-agent collaboration', 'From quick @ mentions to group chats and visual DAG workflows.']),
       item('3-4-relay', ['跨端同步与自托管中继', '电脑只出站、中继只缓存、手机随时查看与继续。'], ['Cross-device sync & relay', 'Outbound-only computer, cache-only relay, phone always in the loop.']),
       item('3-5-approval', ['远程审批与安全护栏', '权限网关五道关卡，危险操作先问你再执行。'], ['Remote approval & guardrails', 'A five-stage permission gateway: risky actions ask you first.']),
@@ -55,6 +55,7 @@ export const DOC_GROUPS: DocGroup[] = [
       item('3-9-observability', ['通知、灵动岛与运行观测', 'Bark 通知、iOS / macOS 灵动岛、终态未读与健康视图。'], ['Notifications & islands', 'Bark, iOS / macOS islands, unread states and health views.']),
       item('3-10-github-idea', ['GitHub Idea 调度', '监听 Issue，自动推荐合适的数字员工并入队执行。'], ['GitHub Idea dispatch', 'Listen to issues and route them to the right agent automatically.']),
       item('3-11-pc-control', ['PC 控制 PC（Token 授权跨机协作）', '通过 32 位作用域 Token，在一台 PC 上直接调度另一台 PC 的数字员工。'], ['PC-to-PC control (Token-authorized)', 'Drive authorized worker agents on another PC with a scoped 32-char Token.']),
+      item('3-12-assistant', ['个人助手与语音通话', '向 Leader 交代工作、查看进度并控制已接入的智能家居。'], ['Voice calls with your assistant', 'Assign work, check progress and control connected devices.']),
     ],
   },
   {

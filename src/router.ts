@@ -38,12 +38,19 @@ export function navigate(to: string, opts: { replace?: boolean } = {}) {
 
 /** 等目标节点渲染出来再滚动（跨页回首页锚点时需要多等几帧） */
 export function scrollToHash(hash: string, retries = 3) {
-  const id = decodeURIComponent(hash.replace(/^#/, ''))
+  let id: string
+  try {
+    id = decodeURIComponent(hash.slice(hash.startsWith('#') ? 1 : 0))
+  } catch {
+    return
+  }
+  if (!id) return
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   let tries = 0
   const tick = () => {
     const el = document.getElementById(id)
     if (el) {
-      el.scrollIntoView({ behavior: tries === 0 ? 'smooth' : 'auto', block: 'start' })
+      el.scrollIntoView({ behavior: !reduceMotion && tries === 0 ? 'smooth' : 'auto', block: 'start' })
       return
     }
     if (tries++ < retries + 20) window.setTimeout(tick, 50)

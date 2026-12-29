@@ -1,0 +1,133 @@
+.phone-scene {
+  position: relative; display: grid; justify-items: center; isolation: isolate;
+  color: #fff; width: 100%; min-width: 0;
+}
+.phone-scene::before {
+  content: ''; position: absolute; inset: -7% -9%; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse 43% 58% at 54% 42%, #487ac45c, transparent),
+    radial-gradient(ellipse 42% 40% at 39% 64%, #8774ce38, transparent);
+}
+.phone-scene > small { color: #acb3c8; font-size: 13px; margin-top: 22px; text-align: center; text-wrap: balance }
+.phone-body {
+  position: relative; width: min(100%, 332px); aspect-ratio: 0.49; container-type: inline-size;
+  border-radius: 16% / 7.84%; padding: 3px;
+  background: linear-gradient(162deg,#535761,#dbe3ee 8%,#4d515c 22%,#8f94a2 50%,#3d414b 66%,#b7bdc6 91%,#535b6a);
+  box-shadow: 0 35px 68px #010206b3, 0 2px 4px #000b, inset 0 0 1px 1px #e2ecffa1, inset 0 0 0 2px #15182099;
+}
+.phone-keys i {
+  position: absolute; width: 3px; left: -2px; top: 19%; height: 4.5%; border-radius: 4px 0 0 4px;
+  background: linear-gradient(#696e77,#bdc5d6 6%,#666c79 17%,#545d6d 95%,#bcc7d8);
+}
+.phone-keys i:nth-child(2) { top: 28%; height: 8.5% }
+.phone-keys i:nth-child(3) { top: 38.5%; height: 8.5% }
+.phone-keys i:last-child { left: auto; right: -2px; top: 31%; height: 14%; transform: scaleX(-1) }
+.phone-display {
+  position: absolute; inset: 3px; overflow: hidden; isolation: isolate; container-type: inline-size;
+  border: clamp(5px, 2.1cqw, 7px) solid #030406; border-radius: 15.45cqw;
+  background: #131b35 url('./media/wallpaper.svg') center/cover no-repeat;
+  box-shadow: 0 0 0 1px #05060b, inset 0 0 0 1px #ffffff42;
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'PingFang SC', sans-serif;
+  line-height: 1.35; -webkit-font-smoothing: antialiased;
+}
+.phone-display::after {
+  content: ''; position: absolute; height: 1.25cqw; width: 36%; left: 32%; bottom: 2.4cqw;
+  border-radius: 100px; background: #fffffff2;
+}
+.phone-status, .lock-shortcuts {
+  display: flex; justify-content: space-between; align-items: center;
+  position: absolute; left: 6.4cqw; right: 6.4cqw;
+}
+.phone-status { top: 2.7cqw; height: 10cqw; font-size: 3.65cqw; font-weight: 600 }
+.phone-status svg { width: 21cqw; height: auto }
+.lock-clock {
+  position: absolute; top: 21.5cqw; left: 0; width: 100%; text-align: center;
+  font-size: 4.85cqw; font-weight: 550; letter-spacing: -.01em;
+}
+.lock-clock strong {
+  display: block; font: 630 29cqw/1.03 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+  letter-spacing: -.058em; padding-right: .05em; color: #f4f9ff;
+  background: linear-gradient(#fff 18%, #d3e1fb 55%, #bbd8ffd4);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.phone-status, .lock-clock { transition: opacity .18s ease, transform .28s ease; pointer-events: none }
+.phone-display:not([data-panel=compact]) :is(.lock-clock,.phone-status) { opacity: 0; transform: translateY(-4cqw) }
+.lock-shortcuts { bottom: 9cqw; left: 10cqw; right: 10cqw }
+.lock-shortcuts svg {
+  width: 13cqw; height: 13cqw; padding: 3.45cqw; border-radius: 50%; background: #08101e80;
+  box-shadow: inset 0 1px 1px #ffffff47, inset 0 -1px 1px #ffffff21;
+}
+
+/* 灵动岛在屏幕内独立展开。状态栏和时钟只做合成层过渡，周围的文案和通知不发生重排。 */
+.phone-island {
+  position: absolute; z-index: 2; top: 2.7cqw; left: 50%; transform: translateX(-50%);
+  width: 40cqw; color: #f8faff; background: #020204; border-radius: 10cqw;
+  box-shadow: 0 1px 1px #ffffff1c; font-size: max(12px, 4.2cqw);
+}
+.phone-display:not([data-panel=compact]) .phone-island {
+  width: 95cqw; top: 2cqw; padding: 1.8cqw 4.6cqw 4.6cqw; border-radius: 10.6cqw;
+  box-shadow: 0 12px 32px #0007, inset 0 0 0 1px #ffffff20;
+  transform-origin: 50% 0; animation: island-expand .32s cubic-bezier(.2,.82,.3,1.08);
+}
+@keyframes island-expand {
+  from { transform: translateX(-50%) scale(.52,.25); opacity: .45 }
+  to { transform: translateX(-50%) scale(1); opacity: 1 }
+}
+.phone-island .live-island {
+  display: flex; align-items: center; position: relative; justify-content: space-between; gap: 2cqw;
+  width: 100%; height: 10.4cqw; padding: 0 2.2cqw 0 .7cqw; border-radius: 99px;
+  white-space: nowrap; font-size: 4.3cqw; font-weight: 600;
+}
+.live-island .lumi-portrait { width: 9cqw }
+.phone-display[data-panel=compact] .live-island::before {
+  content: ''; position: absolute; inset: -7px 0; border-radius: inherit;
+}
+.phone-display[data-panel=compact] .live-island::after {
+  content: ''; width: 3cqw; aspect-ratio: 1; border-radius: 50%;
+  position: absolute; right: 11cqw; background: radial-gradient(circle at 65% 42%,#172239,#0f1320 40%,#08090f 55%);
+}
+.phone-display[data-panel=compact] .live-island > span:nth-child(2),
+.phone-display[data-panel=compact] .island-chevron,
+.phone-display:not([data-panel=compact]) .island-signal { display: none }
+.phone-display:not([data-panel=compact]) .live-island { height: max(44px, 13cqw); padding: 0 1cqw 0 0 }
+.phone-display:not([data-panel=compact]) .live-island .lumi-portrait { width: 11cqw }
+.island-chevron { margin-left: auto; color: #c8cbd4 }
+.island-signal {
+  display: grid; place-items: center; color: var(--signal); border: 1.6px solid;
+  font-size: 3.65cqw; height: 5.7cqw; aspect-ratio: 1; font-weight: 700; border-radius: 50%; line-height: 1;
+}
+.mobile-command { display: flex; flex-direction: column; gap: 1.2cqw; padding: 2cqw .6cqw }
+.mobile-command > span, .review-description, .island-message p { color: #c4c9d3 }
+.mobile-command > span { font-size: max(11px, 3.7cqw) }
+.mobile-command code { font: 540 5cqw/1.4 var(--font-mono); color: #fff }
+.review-description, .island-message p { margin: 1cqw .5cqw 4cqw; line-height: 1.5 }
+.review-decisions { display: grid; grid-template-columns: 1fr 1.26fr; gap: 2.6cqw }
+.review-decisions button, .phone-replay, .island-message button {
+  border: 1px solid #ffffff1a; background: #25252a; min-height: 44px; border-radius: 30px;
+  font-size: max(13px, 4.4cqw); font-weight: 570; width: 100%;
+}
+.review-decisions button:first-child { color: #ff8c87 }
+.review-decisions button:last-child, .phone-replay, .island-message button { color: #101928; background: #ecf3ff }
+.phone-island button:hover { box-shadow: inset 0 0 0 1px #aaceff9e }
+.island-message strong { display: block; margin: 2cqw .5cqw; font-size: 4.9cqw; line-height: 1.4 }
+.lock-notices {
+  position: absolute; inset: auto 3.4cqw 28.5cqw; display: grid; gap: 2.4cqw;
+}
+.lock-notices .lock-notice {
+  position: relative; display: flex; align-items: center; gap: 2.8cqw; text-align: left; width: 100%;
+  padding: 3.4cqw; border: 1px solid #ebf6ff3b; border-radius: 7.5cqw;
+  font-size: max(11.5px,4cqw); font-weight: 450; color: #eff4ff;
+  background: linear-gradient(120deg, #e6efff11, #45629b1a), #0b142f99;
+  box-shadow: inset 0 1px 0 #ffffff29, 0 4px 20px #050b1b29;
+  -webkit-backdrop-filter: blur(14px) saturate(145%); backdrop-filter: blur(14px) saturate(145%);
+}
+.lock-notices .lock-notice:hover, .lock-notices .lock-notice[aria-expanded=true] { border-color: #e7f2ff99; background-color: #19264dbf }
+.notice-icon { position: relative; width: 13.5cqw; flex: none }
+.notice-icon .lumi-portrait { width: 100% }
+.notice-icon > img { position: absolute; width: 4.8cqw; height: 4.8cqw; right: -.5cqw; bottom: -.2cqw; border-radius: 29% }
+.notice-copy { display: flex; flex-direction: column; flex: 1; gap: 1cqw; min-width: 0; line-height: 1.4 }
+.notice-copy strong { display: flex; align-items: center; gap: 1.45cqw; font-size: max(12px, 4.3cqw); font-weight: 620; color: white }
+.notice-copy .signal { width: 1.8cqw; height: 1.8cqw }
+.notice-copy code { font: 500 4.3cqw/1.45 var(--font-mono) }
+.command-notice .notice-copy > span { color: #d7dfef; font-size: max(11px, 3.5cqw) }
+.notice-copy small { font-size: max(11px,3.5cqw); color: #d7dfef; margin-left: auto; font-weight: 400 }
+.notice-action { padding: 1.7cqw 3cqw; border-radius: 20px; font-weight: 560; background: #ffffff26; color: #fff }

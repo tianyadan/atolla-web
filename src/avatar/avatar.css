@@ -28,3 +28,7 @@
 .atolla-avatar.is-hero-glow {
   filter: drop-shadow(0 16px 42px var(--avatar-glow, rgba(142, 110, 255, 0.36)));
 }
+
+/* 缩略图与双眼共用原图的方形坐标系，避免响应式缩放造成偏移。 */
+.lumi-portrait { position: relative; display: block; flex: none; aspect-ratio: 1; pointer-events: none }
+.lumi-portrait > img, .lumi-portrait > svg { position: absolute; inset: 0; width: 100%; height: 100% }

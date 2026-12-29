@@ -1,0 +1,98 @@
+.studio { isolation: isolate }
+.studio .kicker { color: #bcb0ff }
+.skins {
+  display: grid; grid-template-columns: repeat(8,minmax(0,1fr)); gap: 6px; margin: 30px 0 18px;
+}
+.skins button {
+  display: grid; place-items: center; aspect-ratio: 1; width: 100%; border-radius: 27%;
+  border: 1px solid transparent;
+}
+.skins .lumi-portrait { width: 95% }
+/* Bloom 原图朝左，缩略图要连同眼睛一起镜像。大图引擎已处理朝向，仅同步加载时的占位图。 */
+.skins .lumi-portrait[data-role="bloom"],
+.lumi-model [data-role="bloom"] > .atolla-avatar__fallback { transform: scaleX(-1) }
+.skins button:hover { transform: translateY(-4px) }
+.skins button[aria-pressed=true] { border-color: #ccceeb85; background: #cfd8ff17 }
+.lumi-display { display: flex; flex-direction: column; align-items: center; gap: 18px; min-width: 0 }
+.lumi-display > strong { font-size: 22px; letter-spacing: -.02em }
+.lumi-model { position: relative; isolation: isolate; width: min(62%,310px); aspect-ratio: 1; line-height: 0 }
+.lumi-model::before, .lumi-model::after { content: ''; position: absolute; z-index: -1 }
+.lumi-model::before {
+  inset: -28% -40%;
+  background: radial-gradient(ellipse at 50% 50%,var(--lumi-color), transparent 65%);
+}
+.lumi-model::after {
+  left: -8%; width: 116%; height: 11%; bottom: 2.5%; border-radius: 50%;
+  background: radial-gradient(ellipse at center, var(--lumi-color), transparent 65%);
+  border-bottom: 1px solid var(--lumi-color);
+}
+.expressions { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 3px; width: min(100%, 415px) }
+.expressions button { min-height: 44px; font-size: 14px; border-radius: 22px; border: 1px solid transparent; color: #b3bbcb }
+.expressions button:hover { color: white }
+.expressions button[aria-pressed=true] { border-color: var(--edge); background: #ffffff12; color: white }
+.sharing, .hosting { border-top: 1px solid var(--line-strong) }
+.sharing .kicker { color: #99e2dd }
+.access-pass.glass {
+  justify-self: center; width: min(100%, 480px); border-radius: 30px; padding: clamp(20px,3vw,40px);
+  background: linear-gradient(140deg, #65868e66,transparent 60%), radial-gradient(ellipse at 97% 86%,#38386b99, transparent 72%),#0f1521;
+  box-shadow: 0 0 100px #317e8233, inset 0 1px 8px #f0ffff44;
+}
+.access-pass::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; opacity: .6;
+  background: url('./media/ribbon.svg') center / cover;
+}
+.pass-head, .pass-owner, .pass-code, .pass-actions, .relay-guides { display: flex; align-items: center; justify-content: space-between; gap: 12px }
+.pass-head { font-size: 14px; color: #d3dce8 }
+.pass-head strong { font-weight: 550; color: #92f0dc }
+.access-pass[data-granted=false] .pass-head strong { color: #ffc2bd }
+.pass-owner { justify-content: start; margin: 26px 0; gap: 18px }
+.pass-owner strong { font-size: 25px; letter-spacing: -.04em }
+.pass-owner div span { display: block; font-size: 14px; color: #cbd2df }
+.pass-code { border-top: 1px dashed var(--edge); font-size: 14px; color: #d3dce8; padding: 18px 0; flex-wrap: wrap }
+.pass-code code { color: white; font: 15px var(--font-mono); word-spacing: .19em }
+.pass-actions button { min-height: 44px; font-size: 14px }
+.pass-actions > span { font-size: 14px; color: #c2cade }
+.pass-actions button:last-child { padding-inline: 20px; border-radius: 44px; background: #fff1; border: 1px solid var(--edge) }
+.pass-actions button:not(:disabled):hover { color: #aff6ef }
+.hosting .chapter-copy { grid-column: 2; grid-row: 1 }
+.relay-guides { gap: 26px; justify-content: start; flex-wrap: wrap }
+.relay-map {
+  position: relative; display: grid; grid-template-columns: auto 1fr auto 1fr auto; align-items: center;
+  padding: 80px 0; background: radial-gradient(ellipse 48% 61%,#233d7757,transparent);
+}
+.relay-map > div { display: grid; justify-items: center; gap: 14px; font-size: 14px; color: #d0dcf3 }
+.relay-map svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round }
+.relay-map i { position: relative; margin: -32px 14px 0; height: 1px; background: linear-gradient(90deg,#54627d,#99c6ff); overflow: hidden }
+.relay-map i::after {
+  content: ''; position: absolute; inset: 0 auto 0 0; width: 40%; background: linear-gradient(90deg,transparent,white,transparent);
+  animation: relay-transfer 3s ease-in-out infinite;
+}
+.relay-map i:last-of-type::after { animation-direction: reverse }
+@keyframes relay-transfer { from { transform: translateX(-100%) } to { transform: translateX(300%) } }
+.relay-host { padding: 24px; border-radius: 28px; background: #a0b9ff0d; border: 1px solid #b4ccff55; box-shadow: inset 0 0 25px #bdd3ff12 }
+.download-band {
+  display: flex; flex-direction: column; align-items: center; text-align: center; padding: clamp(80px, 10vw, 160px) 5%;
+  background: radial-gradient(ellipse 56% 85% at 50% 100%, #27274b8c, transparent);
+}
+.download-band .pearl { font-size: 19px; margin: 34px auto 14px }
+.download-band > span { color: var(--muted); font-size: 14px }
+.download-band .guide-link { font-size: 14px }
+@media (min-width: 841px) and (max-width: 1130px) {
+  .skins { grid-template-columns: repeat(4, 1fr); max-width: 310px }
+  .expressions button { font-size: 13px }
+}
+@media (max-width: 840px) {
+  .hosting .chapter-copy { grid-row: auto; grid-column: auto }
+  .relay-map { padding-block: 30px }
+}
+@media (max-width: 470px) {
+  .skins { grid-template-columns: repeat(4, 1fr); gap: 5px }
+  .skins button { max-height: 64px }
+  .skins .lumi-portrait { max-width: 58px }
+  .expressions:lang(en) { grid-template-columns: repeat(3,1fr) }
+  .relay-host { padding: 14px }
+  .relay-map i { margin-inline: 8px }
+  .relay-map > div { font-size: 13px }
+  .pass-code code { font-size: 13px }
+  .pass-actions button:last-child { padding-inline: 13px }
+}

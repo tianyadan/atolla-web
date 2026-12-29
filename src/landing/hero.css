@@ -1,0 +1,94 @@
+.lumi-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    url('./media/ribbon.svg') center bottom / 100% 100% no-repeat,
+    radial-gradient(ellipse 36% 11% at 66% 97%, #8c94d24d, transparent),
+    radial-gradient(ellipse 65% 86% at 104% 16%, #35465e, #131a29 40%, transparent 79%),
+    linear-gradient(115deg, #030409 17%, #080a12 72%, #0d1321);
+}
+.lumi-hero::after {
+  content: ''; position: absolute; inset: auto 0 0; height: 7%; pointer-events: none;
+  background: linear-gradient(transparent, var(--night));
+}
+.hero-layout {
+  width: var(--hero-width); min-height: min(100svh, 72rem); margin: auto;
+  display: grid; align-items: center; grid-template-columns: 40% 60%;
+  padding: var(--nav-h) 0 max(54px, 6svh);
+}
+.hero-story { z-index: 1; padding-bottom: 2vw }
+.hero-story h1 { font: 680 clamp(47px, 5.38vw, 94px)/1.21 var(--font-display); letter-spacing: -.05em; white-space: nowrap }
+.hero-story p { font-size: clamp(17px, 1.72vw, 30px); line-height: 1.63; color: #c1c5cf; margin: 1.33em 0 2.05em; letter-spacing: -.018em }
+.hero-actions, .try-link { display: flex; align-items: center }
+.hero-actions { gap: clamp(20px, 2vw, 38px); font-size: clamp(16px, 1.42vw, 24px); font-weight: 550 }
+.try-link { gap: .64em; min-height: 48px }
+.try-link svg { width: 2em; height: 2em; transition: transform .2s }
+.try-link:hover svg { transform: scale(1.1) }
+.hero-stage {
+  position: relative; justify-self: end; width: min(100%, max(74%, 86svh)); container: hero / inline-size;
+  display: grid; grid-template-columns: minmax(0,1fr); grid-template-rows: auto auto;
+  --pose: translateY(0) rotate(0deg);
+}
+.hero-stage::after {
+  content: ''; position: absolute; top: 96%; left: 1%; width: 98%; height: 22%; z-index: -1;
+  background: radial-gradient(ellipse 8% 65% at 16% 28%, #c599ff99, transparent),
+    radial-gradient(ellipse 28% 64% at 69% 12%, #91baff77, transparent),
+    linear-gradient(#c7d6ff42, transparent 62%);
+  filter: blur(14px); transform: perspective(210px) rotateX(52deg); transform-origin: top;
+}
+/* 显式保留主角的展示高度，切换会话或展开执行记录不会改变玻璃上沿的位置。 */
+.hero-stage[data-mascot="orbit"] { --pose: translateY(0) rotate(-18deg) }
+.hero-stage:has(.hero-lumi:hover) { --pose: translateY(-2%) rotate(-7deg) }
+.hero-lumi, .hero-reflection {
+  grid-area: 1 / 1; width: 80%; justify-self: center; align-self: stretch; position: relative;
+  height: 52cqw; margin-top: -8cqw; min-height: 0; line-height: 0;
+}
+.hero-pose {
+  position: absolute; display: block; inset: 0 auto auto 0; width: 100%; height: auto; aspect-ratio: 1;
+  transform: var(--pose); transition: transform .35s;
+}
+.hero-reflection { pointer-events: none }
+.hero-lumi .atolla-avatar__fallback { transform: scaleX(-1) }
+/* 按下时动静两层也必须对齐。 */
+.landing main button.hero-lumi:active:not(:disabled) { transform: none }
+.hero-stage:has(.hero-lumi:active) .hero-pose { scale: .98 }
+.hero-reflection img { transform: var(--pose) scaleX(-1); filter: drop-shadow(0 0 38px #7b91ed26) }
+.hero-lumi { z-index: 1; border-radius: 50% 50% 0 0; clip-path: inset(-60% -50% 0) }
+/* 所有首屏角色的主体和外发光都在静态层，前景仅叠加透明光效与眼睛。 */
+.hero-character .skin > img { opacity: 0 }
+.engine-switchboard { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 44px 0; border-bottom: 1px solid var(--line-strong) }
+.engine-switchboard ul, .engine-switchboard li { display: flex; align-items: center }
+.engine-switchboard ul { gap: clamp(32px, 6vw, 100px) }
+.engine-switchboard li { gap: .55em; color: #d6d8df; font-size: clamp(17px, 1.65vw, 25px); font-weight: 550; letter-spacing: -.025em }
+.engine-switchboard img { width: 1.35em; height: 1.35em; object-fit: contain }
+.hero-story:lang(en) h1 { font-size: clamp(41px, 4.64vw, 80px) }
+.hero-story:lang(en) p { font-size: clamp(16px, 1.44vw, 24px) }
+.hero-story:lang(en) .hero-actions { font-size: clamp(14px, 1.14vw, 19px) }
+@media (max-width: 900px) {
+  .hero-layout { display: flex; flex-direction: column; justify-content: center; gap: 3rem; padding: calc(var(--nav-h) + 5svh) 0 9svh }
+  .hero-stage { width: min(100%, 610px) }
+  .lumi-hero { background-size: 115% 66%, auto, auto, auto }
+  .hero-story { text-align: center; padding: 0 }
+  .hero-story h1, .hero-story:lang(en) h1 { font-size: clamp(42px, 8.5vw, 70px) }
+  .hero-story p { margin: 20px auto 28px; font-size: clamp(16px, 3vw, 22px) }
+  .hero-actions { justify-content: center }
+  .engine-switchboard { flex-direction: column; gap: 15px; padding: 18px 0 40px }
+}
+@media (max-width: 580px) {
+  .hero-lumi, .hero-reflection { height: 54cqw }
+  .hero-layout { gap: 36px; padding-top: calc(var(--nav-h) + 4svh) }
+  .hero-story h1 { font-size: clamp(40px, 11.4vw, 60px) }
+  .hero-story p { margin: 16px auto 22px }
+  .hero-actions { gap: 16px; font-size: 15px }
+  .try-link { gap: 8px }
+  .try-link svg { width: 27px }
+  .engine-switchboard ul { width: 100%; justify-content: space-around; gap: 6px }
+  .engine-switchboard li { flex-direction: column; font-size: 14px }
+  .engine-switchboard img { width: 26px; height: 26px }
+}
+@media (max-width: 370px) {
+  .hero-actions { gap: 10px; font-size: 14px }
+  .hero-story p { font-size: 15px }
+  .hero-story:lang(en) h1 { font-size: 37px }
+}

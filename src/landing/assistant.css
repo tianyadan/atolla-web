@@ -1,0 +1,56 @@
+.assistant-scene { position: relative; isolation: isolate; background: #131315; overflow: hidden }
+.assistant-scene > img {
+  position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  object-position: 71% 52%; transition: filter .95s ease-in-out;
+}
+.assistant-scene[data-dimmed=true] > img { filter: brightness(.34) saturate(.66) }
+.assistant-scene::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(90deg,#08090ee6, #09090db3 32%, transparent 69%),
+    linear-gradient(180deg,#06070c35,transparent 22% 75%, #06070c5c);
+}
+.assistant-layout { display: flex; align-items: center; min-height: clamp(660px, 54vw, 930px); padding-block: clamp(70px, 7vw, 130px) }
+.assistant-layout .chapter-copy { width: min(53%,620px) }
+.assistant-layout .kicker { color: #efc687 }
+.assistant-layout .chapter-copy > p:not(.kicker) { color: #ddd9d6; max-width: 28em }
+.assistant-layout .guide-link { color: #ffdea8; margin-top: 12px; font-size: 15px }
+.assistant-layout small { display: block; color: #c2bdba; margin-top: 4px; font-size: 13px }
+.call-panel.glass {
+  width: min(100%, 440px); padding: 15px 20px 13px; border-radius: 30px; margin-top: 32px;
+  background: linear-gradient(132deg,#faf9ff18,transparent),#1513188c;
+}
+.call-line, .lamp-control { display: flex; gap: 12px; align-items: center }
+.call-person { flex: 1; line-height: 1.4 }
+.call-person strong, .call-person span { display: block }
+.call-person span { margin-top: 3px; color: #d5d1cb; font-size: 13px }
+.call-switch { display: grid; place-items: center; width: 47px; height: 47px; border-radius: 50%; background: #46d888; color: #061c0c }
+.call-switch[aria-pressed=true] { background: #f9666d; color: white }
+.call-switch[aria-pressed=true] svg { transform: rotate(135deg) }
+.call-switch:hover { transform: scale(1.055) }
+.waveform { display: flex; gap: 3px; align-items: center; margin-right: 10px }
+.waveform i { width: 2px; border-radius: 2px; background: #fff; animation: voice-wave 1s infinite alternate ease-in-out }
+@keyframes voice-wave { to { transform: scaleY(.24) } }
+.lamp-control { border-top: 1px solid var(--edge); margin-top: 14px; padding-top: 8px; justify-content: space-between; font-size: 14px; flex-wrap: wrap }
+.lamp-control > span { color: #dedbe3 }
+.lamp-control button { min-height: 44px; color: #ffda9d; text-align: left; font-weight: 560 }
+.lamp-control button:hover { color: #fff9ed }
+.transcript { font-size: 14px; color: #f3edef; margin-bottom: 8px }
+@media (max-width: 900px) {
+  .assistant-layout .chapter-copy { width: 65% }
+  .assistant-scene::before { background: linear-gradient(90deg,#08090ef0, #09090db8 45%, transparent 90%) }
+}
+@media (max-width: 700px) {
+  .assistant-layout { padding: 0 0 58px; min-height: 0; display: block }
+  .assistant-scene > img { position: relative; display: block; width: 100%; height: clamp(275px, 72vw, 400px); object-position: 86% center }
+  .assistant-scene::before { background: linear-gradient(180deg,transparent calc(clamp(275px,72vw,400px) * .62), #100f12 clamp(275px,72vw,400px)) }
+  .assistant-layout .chapter-copy { width: 100%; margin-top: -22px }
+  .call-panel.glass { padding-inline: 14px }
+  .lamp-control { gap: 2px 8px }
+}
+@media (max-width: 420px) {
+  .waveform { display: none }
+  .lamp-control { font-size: 13px }
+}
+
+.transcript strong, .transcript span { display: block }
+.transcript strong { font-weight: 550; color: #efd4a9; margin-bottom: 5px }

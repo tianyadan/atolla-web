@@ -1,40 +1,29 @@
 import { useEffect, useState } from 'react'
 import { RELEASE_URL } from './Download'
 import BrandLogo from './BrandLogo'
-import GitHubMark, { GITHUB_API_REPO, GITHUB_REPO_URL } from './GitHubMark'
+import GitHubMark, { GITHUB_REPO_URL } from './GitHubMark'
 import { useI18n } from '../i18n/I18nProvider'
 import { isDocsPath, onLinkClick, usePathname } from '../router'
 
-/** 顶部固定磨砂导航：Logo · 锚点 · 中/EN · GitHub star · CTA */
+/** 顶部固定磨砂导航：Logo · 锚点 · 中/EN · GitHub · CTA */
 export default function SiteNav() {
   const { t, locale, setLocale } = useI18n()
-  const [scrolled, setScrolled] = useState(false)
+  const [scrolled, setScrolled] = useState(() => typeof window !== 'undefined' && window.scrollY > 8)
   const [open, setOpen] = useState(false)
-  const [stars, setStars] = useState<number | null>(null)
   const path = usePathname()
   const onDocs = isDocsPath(path)
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8)
-    onScroll()
+    // 导航只有两种外观，跨过阈值时才需要 React 更新。
+    let pastThreshold = window.scrollY > 8
+    const onScroll = () => {
+      const next = window.scrollY > 8
+      if (next === pastThreshold) return
+      pastThreshold = next
+      setScrolled(next)
+    }
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
-  }, [])
-
-  useEffect(() => {
-    let cancelled = false
-    fetch(GITHUB_API_REPO)
-      .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
-      .then((data: { stargazers_count?: number }) => {
-        if (cancelled) return
-        if (typeof data.stargazers_count === 'number') setStars(data.stargazers_count)
-      })
-      .catch(() => {
-        if (!cancelled) setStars(null)
-      })
-    return () => {
-      cancelled = true
-    }
   }, [])
 
   useEffect(() => {
@@ -47,13 +36,11 @@ export default function SiteNav() {
   }, [open])
 
   const anchors = [
-    { href: '#relay', label: t('nav.relay') },
-    { href: '#pc-control', label: t('nav.pcControl') },
+    { href: '#leader', label: t('nav.team') },
     { href: '#devices', label: t('nav.devices') },
-    { href: '#authorize', label: t('nav.authorize') },
-    { href: '#island', label: t('nav.island') },
-    { href: '#engines', label: t('nav.engines') },
-    { href: '#avatars', label: t('nav.avatars') },
+    { href: '#assistant', label: t('nav.assistant') },
+    { href: '#avatars', label: 'Lumi' },
+    { href: '#relay', label: t('nav.deploy') },
   ]
   // 文档页里的锚点要先回首页再滚动；首页内保持原生锚点
   const links = [
@@ -78,7 +65,7 @@ export default function SiteNav() {
           className="site-nav__brand"
           href={onDocs ? '/' : '#top'}
           aria-label={t('nav.home')}
-          onClick={(e) => (onDocs ? onLinkClick(e, '/', close) : undefined)}
+          onClick={(e) => (onDocs ? onLinkClick(e, '/', close) : close())}
         >
           <BrandLogo size={22} />
           <span>Atolla</span>
@@ -97,14 +84,14 @@ export default function SiteNav() {
             <button
               type="button"
               className={locale === 'zh' ? 'is-active' : undefined}
-              onClick={() => setLocale('zh')}
+              aria-pressed={locale === 'zh'} onClick={() => { setLocale('zh'); close() }}
             >
               中
             </button>
             <button
               type="button"
               className={locale === 'en' ? 'is-active' : undefined}
-              onClick={() => setLocale('en')}
+              aria-pressed={locale === 'en'} onClick={() => { setLocale('en'); close() }}
             >
               EN
             </button>
@@ -117,10 +104,7 @@ export default function SiteNav() {
             rel="noopener noreferrer"
             aria-label={t('nav.github')}
           >
-            <GitHubMark size={15} />
-            <span className="site-nav__stars">
-              {stars === null ? null : formatStars(stars)}
-            </span>
+            <GitHubMark size={22} />
           </a>
 
           <a className="site-nav__cta" href={RELEASE_URL} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}>
@@ -132,6 +116,7 @@ export default function SiteNav() {
             className="site-nav__burger"
             aria-label={open ? t('nav.close') : t('nav.menu')}
             aria-expanded={open}
+            aria-controls="nav-drawer"
             onClick={() => setOpen((v) => !v)}
           >
             <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
@@ -145,7 +130,7 @@ export default function SiteNav() {
         </div>
       </div>
 
-      <div className={`site-nav__drawer ${open ? 'is-open' : ''}`}>
+      <div id="nav-drawer" hidden={!open} className={`site-nav__drawer ${open ? 'is-open' : ''}`}>
         {links.map((link) => (
           <a key={link.href} {...linkProps(link)}>
             {link.label}
@@ -158,20 +143,19 @@ export default function SiteNav() {
           onClick={() => setOpen(false)}
         >
           GitHub
-          {stars === null ? null : ` · ${formatStars(stars)}`}
         </a>
         <div className="site-nav__drawer-lang" role="group" aria-label={t('nav.lang')}>
           <button
             type="button"
             className={locale === 'zh' ? 'is-active' : undefined}
-            onClick={() => setLocale('zh')}
+            aria-pressed={locale === 'zh'} onClick={() => { setLocale('zh'); close() }}
           >
             中文
           </button>
           <button
             type="button"
             className={locale === 'en' ? 'is-active' : undefined}
-            onClick={() => setLocale('en')}
+            aria-pressed={locale === 'en'} onClick={() => { setLocale('en'); close() }}
           >
             English
           </button>
@@ -182,9 +166,4 @@ export default function SiteNav() {
       </div>
     </header>
   )
-}
-
-function formatStars(n: number) {
-  if (n >= 1000) return `${(n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, '')}k`
-  return String(n)
 }

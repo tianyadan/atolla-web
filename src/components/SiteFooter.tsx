@@ -28,16 +28,13 @@ export default function SiteFooter() {
             <h3>{t('footer.product')}</h3>
             <ul>
               <li>
-                <a {...anchor('#relay')}>{t('nav.relay')}</a>
+                <a {...anchor('#leader')}>{t('nav.team')}</a>
+              </li>
+              <li>
+                <a {...anchor('#assistant')}>{t('nav.assistant')}</a>
               </li>
               <li>
                 <a {...anchor('#devices')}>{t('nav.devices')}</a>
-              </li>
-              <li>
-                <a {...anchor('#authorize')}>{t('nav.authorize')}</a>
-              </li>
-              <li>
-                <a {...anchor('#island')}>{t('nav.island')}</a>
               </li>
               <li>
                 <a {...anchor('#engines')}>{t('nav.engines')}</a>
@@ -50,6 +47,8 @@ export default function SiteFooter() {
           <div>
             <h3>{t('footer.docs')}</h3>
             <ul>
+              <li><a {...anchor('#authorize')}>{t('nav.authorize')}</a></li>
+              <li><a {...anchor('#island')}>{t('nav.island')}</a></li>
               <li>
                 <a href="/docs" onClick={(e) => onLinkClick(e, '/docs')}>
                   {t('footer.docsHome')}
@@ -65,6 +64,8 @@ export default function SiteFooter() {
           <div>
             <h3>{t('footer.open')}</h3>
             <ul>
+              <li><a {...anchor('#pc-control')}>{locale === 'zh' ? '授权 Key' : 'Access keys'}</a></li>
+              <li><a {...anchor('#relay')}>{t('nav.deploy')}</a></li>
               <li>
                 <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer">
                   {t('footer.repo')}

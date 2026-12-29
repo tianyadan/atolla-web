@@ -106,7 +106,7 @@ export default function AgentStudioDemo() {
             </div>
           </div>
           <div className="as-field">
-            <span className="as-label">{zh ? 'Atolla Family 形象' : 'Atolla Family skin'}</span>
+            <span className="as-label">{zh ? 'Lumi 形象' : 'Lumi skin'}</span>
             <div className="as-swatches">
               {AVATAR_ROLES.map((c) => (
                 <button
