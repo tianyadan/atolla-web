@@ -1,8 +1,9 @@
 import { useI18n } from '../i18n/I18nProvider'
 import './Download.css'
 
-export const RELEASE_URL = 'https://github.com/tianyadan/Atolla/releases/latest'
-export const RELEASE_VERSION = '0.7.3'
+// Desktop and standalone Island have separate release tags in the same repository.
+export const RELEASE_VERSION = '0.7.6'
+export const RELEASE_URL = `https://github.com/tianyadan/Atolla/releases/tag/desktop-macos-v${RELEASE_VERSION}`
 
 export function AppleMark({ size = 16 }: { size?: number }) {
   return (
