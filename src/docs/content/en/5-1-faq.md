@@ -2,15 +2,11 @@
 
 ### Does it run on Intel Macs?
 
-No. The current package `Atolla-0.6.5-mac-arm64.dmg` supports **Apple silicon only**.
+No. The current package `Atolla-0.7.6-mac-arm64.dmg` supports **Apple silicon only**.
 
 ### "Developer cannot be verified"?
 
-The build isn't signed or notarized yet. Right-click Atolla → Open, or run:
-
-```bash
-xattr -dr com.apple.quarantine /Applications/Atolla.app
-```
+The desktop 0.7.6 release notes state that it is signed and notarized. If macOS still reports an unverified developer, verify the installer source using the [installation guide](/docs/2-1-install) rather than bypassing the system security check.
 
 ### Windows and Linux?
 

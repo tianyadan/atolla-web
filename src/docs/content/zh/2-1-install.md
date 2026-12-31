@@ -3,7 +3,7 @@
 | 项目 | 要求 |
 | --- | --- |
 | 操作系统 | macOS，**Apple 芯片（arm64）** |
-| 安装包 | `Atolla-0.6.5-mac-arm64.dmg` |
+| 安装包 | `Atolla-0.7.6-mac-arm64.dmg` |
 | 工作引擎 | 至少一种：`claude`、`codex` 或 `agent`（见 [2.2 接入 AI 引擎](/docs/2-2-engines)） |
 | Windows / Linux | 正在开发中 |
 
@@ -12,23 +12,14 @@
 
 ## 下载
 
-前往 GitHub Releases 下载最新版本：
-
-```text
-https://github.com/tianyadan/Atolla/releases/latest
-```
+前往 [Atolla 桌面端 0.7.6 发布页](https://github.com/tianyadan/Atolla/releases/tag/desktop-macos-v0.7.6)，下载 `Atolla-0.7.6-mac-arm64.dmg`（不要下载独立灵动岛安装包）。
 
 也可以直接点击官网顶部的「下载」按钮。
 
 ## 安装步骤
 
 1. 打开下载好的 `.dmg`，把 **Atolla** 拖入「应用程序」文件夹。
-2. 首次打开时，由于当前版本**尚未签名与公证**，macOS 可能提示无法验证开发者。请在「应用程序」中**右键点击 Atolla → 打开**，并在弹窗中再次确认。
-3. 如果仍被拦截，可以在终端清除隔离属性后再打开：
-
-```bash
-xattr -dr com.apple.quarantine /Applications/Atolla.app
-```
+2. 桌面端 0.7.6 的发布说明注明已使用 Developer ID 签名并通过 Apple 公证。打开「应用程序」中的 Atolla；如果仍提示无法验证开发者，请核对是否下载了上述官方 DMG，不要绕过系统安全检查。
 
 ## 首次启动
 

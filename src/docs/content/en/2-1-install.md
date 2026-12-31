@@ -3,7 +3,7 @@
 | Item | Requirement |
 | --- | --- |
 | OS | macOS on **Apple silicon (arm64)** |
-| Package | `Atolla-0.6.5-mac-arm64.dmg` |
+| Package | `Atolla-0.7.6-mac-arm64.dmg` |
 | Engine | At least one of `claude`, `codex` or `agent` (see [2.2](/docs/2-2-engines)) |
 | Windows / Linux | In development |
 
@@ -12,21 +12,14 @@
 
 ## Download
 
-```text
-https://github.com/tianyadan/Atolla/releases/latest
-```
+Open the [Atolla desktop 0.7.6 release](https://github.com/tianyadan/Atolla/releases/tag/desktop-macos-v0.7.6) and download `Atolla-0.7.6-mac-arm64.dmg` (not the standalone Island package).
 
 Or use the "Download" button at the top of the website.
 
 ## Install
 
 1. Open the `.dmg` and drag **Atolla** into Applications.
-2. The build is **not yet signed or notarized**, so macOS may refuse to open it. **Right-click Atolla → Open** and confirm.
-3. If it's still blocked, clear the quarantine attribute:
-
-```bash
-xattr -dr com.apple.quarantine /Applications/Atolla.app
-```
+2. The desktop 0.7.6 release notes state that it is Developer ID signed and Apple-notarized. Open Atolla from Applications. If macOS still reports an unverified developer, check that you downloaded the official DMG above rather than bypassing the system security check.
 
 ## First launch
 

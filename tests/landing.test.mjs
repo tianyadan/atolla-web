@@ -15,6 +15,13 @@ const query = selector => {
 }
 const click = async selector => act(async () => { query(selector).click() })
 
+const DESKTOP_RELEASE = 'https://github.com/tianyadan/Atolla/releases/tag/desktop-macos-v0.7.6'
+function assertDesktopDownloadLinks() {
+  for (const selector of ['.hero-actions .pearl', '.download-band .pearl', '.site-nav__cta', '.site-nav__drawer-cta']) {
+    assert.equal(query(selector).href, DESKTOP_RELEASE, selector)
+  }
+}
+
 before(async () => {
   dom = new JSDOM(readFileSync('index.html', 'utf8'), { url: 'https://atolla.example/', pretendToBeVisual: true })
   const { window } = dom
@@ -63,12 +70,21 @@ test('the homepage preserves original anchors, documents and local media', () =>
       assert.ok(existsSync(file), file)
     }
   }
-  assert.equal(query('.hero-actions .pearl').href, 'https://github.com/tianyadan/Atolla/releases/latest')
+  assertDesktopDownloadLinks()
   for (const image of document.querySelectorAll('img')) {
     const pathname = new URL(image.src).pathname
     assert.ok(existsSync('public' + pathname) || existsSync('.' + pathname), pathname)
   }
   assert.equal(document.querySelectorAll('link[href="/atolla-avatars/orbit.css"]').length, 1)
+})
+
+test('both installation guides point to the same full desktop release', () => {
+  for (const locale of ['zh', 'en']) {
+    const guide = readFileSync('src/docs/content/' + locale + '/2-1-install.md', 'utf8')
+    assert.ok(guide.includes(DESKTOP_RELEASE), locale)
+    assert.ok(guide.includes('Atolla-0.7.6-mac-arm64.dmg'), locale)
+    assert.ok(!guide.includes('/releases/latest'), locale)
+  }
 })
 
 test('Lumi switches character, conversation, and live avatar state', async () => {
@@ -150,6 +166,7 @@ test('mobile navigation and language switching keep the current interaction', as
   assert.equal(query('#nav-drawer').hidden,true)
   assert.equal(document.documentElement.lang,'en')
   assert.match(query('h1').textContent,/One AI team/)
+  assertDesktopDownloadLinks()
   await click('.message-notice')
   assert.match(query('.island-message').textContent,/Speed up the homepage/)
   await click('.island-message button')

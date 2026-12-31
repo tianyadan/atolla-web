@@ -2,15 +2,11 @@
 
 ### Intel 芯片的 Mac 能用吗？
 
-当前安装包是 `Atolla-0.6.5-mac-arm64.dmg`，**仅支持 Apple 芯片**，Intel Mac 无法安装。
+当前安装包是 `Atolla-0.7.6-mac-arm64.dmg`，**仅支持 Apple 芯片**，Intel Mac 无法安装。
 
 ### 打开时提示「无法验证开发者」？
 
-当前版本尚未签名与公证。请在「应用程序」中右键点击 Atolla → 打开，或执行：
-
-```bash
-xattr -dr com.apple.quarantine /Applications/Atolla.app
-```
+桌面端 0.7.6 的发布说明注明已签名与公证。如果 macOS 仍提示无法验证开发者，请按 [安装指南](/docs/2-1-install) 核对安装包来源，不要绕过系统安全检查。
 
 ### 支持 Windows 和 Linux 吗？
 
