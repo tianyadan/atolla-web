@@ -50,9 +50,22 @@ Clients merge **idempotently by message ID**, then reconcile against the compute
 - Restore the last instance, agent and chat;
 - Send tasks, upload images, view the queue;
 - Decide pending approvals — **the same record** as on the desktop;
-- Change agent settings, notification preferences and JEV auto-review.
+- Change agent settings, notification preferences and JEV auto-review;
+- Open the [Leader chat](/docs/3-13-leader) to assign work, decide confirmation cards, and review background tasks and scheduled reminders.
 
 Engines and workspaces still run on the computer: **the relay never runs agents in the cloud.**
+
+## Continue where you left off
+
+Desktop and phone can keep writing in the same conversation:
+
+- **Draft sync.** Unsent text drafts on the computer or the iPhone sync between the two for the current agent's conversation. If both sides edited, newer changes are protected by a version check, and a restore or undo prompt above the composer lets you choose which draft to keep.
+- **Cross-device input handoff.** Only one device types to a given agent at a time. Another device can request input, and the device that is typing can allow it or keep the input. If it does not respond before the countdown ends, input moves to the requesting device. An unsent draft is kept through the handoff.
+- **Quoted replies.** You can quote an earlier message and reply to it. Desktop and phone both show the quoted content.
+- **File transfer.** Files in a conversation can be sent from the Mac to the phone for viewing or preview, up to 32 MiB per file. Files are stored as snapshots tied to the message; the phone does not read arbitrary paths on your computer.
+
+> [!NOTE]
+> A draft that is too long stays on the device where it was written and is not synced.
 
 ## Offline and flaky networks
 

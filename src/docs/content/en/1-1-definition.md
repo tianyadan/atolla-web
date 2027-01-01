@@ -3,7 +3,7 @@
 **Atolla is a "digital employee" platform that runs on your own computer.** It wraps the Claude Code, Codex CLI or Cursor Agent you are already signed in to into agents with a name, a role, a workspace, permissions and skills. They work inside folders you allow — and anything risky, like writing files, going online or deleting, asks you first.
 
 > [!NOTE]
-> These docs are written for Atolla **v0.6.5**. Every capability described here comes from the product source and its built-in manual.
+> These docs are written for Atolla desktop **v0.7.6**. Every capability described here comes from the product source and its built-in manual.
 
 ## What Atolla is not
 
