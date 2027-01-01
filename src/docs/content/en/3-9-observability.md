@@ -24,7 +24,7 @@ Duplicate alerts are suppressed while you're viewing that agent; queues notify o
 Compact view shows a status symbol; expanded shows up to three lines. Running states can carry plan steps; final states show agent, department, duration and finish time. Taps restore the instance and deep-link to the chat or approval, still checked against the device session.
 
 > [!NOTE]
-> APNs Live Activity push isn't wired up yet: updates are best-effort in the foreground and short background periods, not guaranteed once iOS suspends the app.
+> The desktop 0.7.6 release notes say the build includes production APNs notification support. Atolla's APNs push gateway can update one iOS Live Activity that combines the status of several agents. This path only updates or ends a Live Activity that **already exists**; it does not create a new one remotely in the background. If an activity goes without updates for a while, the system marks it stale. The push itself carries no prompt, message text or command. After you open it, an authorized client reads the details from the Mac.
 
 ## macOS island
 
