@@ -62,6 +62,11 @@ export function renderDoc(src: string, labels: { copy: string; callouts: Record<
         const lang = (token.lang || 'text').trim().split(/\s+/)[0].toLowerCase()
         return `<div class="md-code"><div class="md-code__bar"><span>${escapeHtml(lang)}</span><button type="button" class="md-copy">${escapeHtml(labels.copy)}</button></div><pre><code class="lang-${escapeHtml(lang)}">${highlight(token.text, lang)}</code></pre></div>\n`
       },
+      image(token: Tokens.Image) {
+        const src = escapeHtml(token.href)
+        const alt = escapeHtml(token.text)
+        return `<img class="md-img" src="${src}" alt="${alt}" loading="lazy" />`
+      },
       blockquote(this: { parser: { parse: (t: Tokens.Generic[]) => string } }, token: Tokens.Blockquote) {
         const body = this.parser.parse(token.tokens)
         const m = body.match(/^<p>\[!(NOTE|TIP|WARNING|IMPORTANT)\]\s*/)
