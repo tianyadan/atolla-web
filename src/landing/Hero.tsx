@@ -1,4 +1,6 @@
+import { useCallback, useState } from 'react'
 import { useI18n } from '../i18n/I18nProvider'
+import DemoVideo from './DemoVideo'
 import DesktopPreview, { type DesktopPreviewProps } from './DesktopPreview'
 import { Download, Guide } from './Shared'
 import './hero.css'
@@ -11,6 +13,8 @@ const engines = [
 
 export default function Hero(props: DesktopPreviewProps) {
   const zh = useI18n().locale === 'zh'
+  const [demoOpen, setDemoOpen] = useState(false)
+  const closeDemo = useCallback(() => setDemoOpen(false), [])
   return <>
     <section className="lumi-hero" aria-labelledby="hero-heading">
       <div className="hero-layout">
@@ -20,18 +24,19 @@ export default function Hero(props: DesktopPreviewProps) {
             {zh ? '用 iPhone 查看进度、审批命令。' : 'Check in and approve from iPhone.'}</p>
           <div className="hero-actions">
             <Download />
-            <a className="try-link" href="#leader">
+            <button className="try-link" type="button" aria-haspopup="dialog" onClick={() => setDemoOpen(true)}>
               <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
                 <circle cx="18" cy="18" r="16.8" stroke="currentColor" strokeWidth="1.2" fill="none" />
                 <path fill="currentColor" d="M15 12v12l10-6Z" />
               </svg>
               {zh ? '体验演示' : 'Try the demo'}
-            </a>
+            </button>
           </div>
         </div>
         <DesktopPreview {...props} />
       </div>
     </section>
+    {demoOpen ? <DemoVideo onClose={closeDemo} /> : null}
     <section className="engine-switchboard wrap" id="engines" aria-label={zh ? '支持的 AI 引擎' : 'Supported AI engines'}>
       <Guide slug="3-1-multi-engine">{zh ? '为每位员工选择引擎' : 'Pick an engine for each agent'}</Guide>
       <ul>{engines.map(engine => <li key={engine.logo}>

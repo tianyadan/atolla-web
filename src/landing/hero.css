@@ -22,7 +22,7 @@
 .hero-story p { font-size: clamp(17px, 1.72vw, 30px); line-height: 1.63; color: #c1c5cf; margin: 1.33em 0 2.05em; letter-spacing: -.018em }
 .hero-actions, .try-link { display: flex; align-items: center }
 .hero-actions { gap: clamp(20px, 2vw, 38px); font-size: clamp(16px, 1.42vw, 24px); font-weight: 550 }
-.try-link { gap: .64em; min-height: 48px }
+.try-link { gap: .64em; min-height: 48px; background: none; border: 0; color: inherit; font: inherit; padding: 0 }
 .try-link svg { width: 2em; height: 2em; transition: transform .2s }
 .try-link:hover svg { transform: scale(1.1) }
 .hero-stage {
