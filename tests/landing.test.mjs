@@ -33,6 +33,8 @@ before(async () => {
   })
   window.scrollTo = () => {}
   window.HTMLElement.prototype.scrollIntoView = () => {}
+  window.HTMLMediaElement.prototype.play = function play() { return Promise.resolve() }
+  window.HTMLMediaElement.prototype.pause = function pause() {}
   // 离线 DOM 单测加载仓库内真实的形象脚本，用减少动态效果模式验证 SVG 表情与镜像。
   window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} })
   await import('../public/atolla-avatars/orbit.js')
@@ -76,6 +78,28 @@ test('the homepage preserves original anchors, documents and local media', () =>
     assert.ok(existsSync('public' + pathname) || existsSync('.' + pathname), pathname)
   }
   assert.equal(document.querySelectorAll('link[href="/atolla-avatars/orbit.css"]').length, 1)
+  assert.ok(existsSync('public/demo/atolla-pc.mp4'))
+})
+
+test('the hero play button opens the approved PC demo recording', async () => {
+  const trigger = query('.try-link')
+  assert.equal(trigger.tagName, 'BUTTON')
+  assert.match(trigger.textContent, /体验演示/)
+  assert.equal(document.querySelector('.demo-video'), null)
+  await click('.try-link')
+  const dialog = query('.demo-video [role="dialog"]')
+  assert.equal(dialog.getAttribute('aria-modal'), 'true')
+  assert.match(dialog.textContent, /产品演示/)
+  const video = query('.demo-video video')
+  assert.equal(new URL(video.currentSrc || video.src, window.location.href).pathname, '/demo/atolla-pc.mp4')
+  assert.equal(video.getAttribute('playsinline'), '')
+  await click('.demo-video__close')
+  assert.equal(document.querySelector('.demo-video'), null)
+  await click('.try-link')
+  await act(async () => {
+    window.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+  })
+  assert.equal(document.querySelector('.demo-video'), null)
 })
 
 test('both installation guides point to the same full desktop release', () => {
@@ -172,6 +196,12 @@ test('mobile navigation and language switching keep the current interaction', as
   await click('.island-message button')
   assert.equal(query('.mobile-command code').textContent,'npm run build')
   assert.doesNotMatch(query('main').textContent, /[\u4e00-\u9fff]/u)
+  await click('.try-link')
+  assert.match(query('.try-link').textContent, /Try the demo/)
+  assert.match(query('.demo-video').textContent, /Product demo/)
+  assert.equal(query('.demo-video__close').getAttribute('aria-label'), 'Close demo')
+  assert.doesNotMatch(query('.demo-video').textContent, /[\u4e00-\u9fff]/u)
+  await click('.demo-video__close')
 })
 
 test('a documentation link opens the correct article and the header navigates back', async () => {
