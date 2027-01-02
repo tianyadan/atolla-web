@@ -376,6 +376,18 @@ body.docs-drawer-open {
   margin: 0 0 1.05rem;
 }
 
+.md img,
+.md .md-img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  margin: 0.15rem 0 1.25rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: #0c0d10;
+}
+
 .md a {
   color: var(--accent-ink);
   text-decoration: underline;

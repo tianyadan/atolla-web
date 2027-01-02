@@ -54,6 +54,36 @@ Before the Leader hands work to an agent, it shows a **confirmation card** for y
 
 Desktop and phone show the same card, and a decision made on either side syncs to the other.
 
+## Dispatch cards
+
+Work is handed to an agent only after you choose **Confirm** on the confirmation card. The Leader chat then shows a **dispatch card** for the task that has gone out. After you send the work, the chat also keeps a “Leader dispatch” mark.
+
+![Task card in the Leader chat after dispatch, showing the task number, in-progress status, title, summary, assignee and a link to task details](/manual/leader-dispatch-card.png)
+
+The card shows:
+
+- The task number and current status, such as in progress;
+- The task title and summary;
+- The **assignee**;
+- **View task details**, which opens the assignee, status and duration.
+
+The confirmation card and the dispatch card do different jobs. The confirmation card appears before work starts, so you can decide whether to proceed. The dispatch card appears after you confirm, so you can follow the task.
+
+## What the assignee receives
+
+After dispatch, the assignee receives a structured brief, not just a title.
+
+![The Leader handoff in the assignee chat, with the goal, the approach you confirmed, and your latest constraints](/manual/leader-dispatch-content.png)
+
+The brief usually includes:
+
+- The task title, marked as a Leader handoff;
+- **Goal**: the work to finish;
+- **The approach you confirmed**: the plan adopted at confirmation;
+- **Your latest constraints**: limits you added later. The assignee follows these as well.
+
+The agent still uses its own workspace, engine and permissions. The Leader tracks progress and, when the work is done, summarizes the result in the original Leader chat.
+
 ## Doing the work or delegating it
 
 The Leader has its own execution session:
@@ -119,7 +149,7 @@ Reminders appear in the reminder bar on the Leader page, on both desktop and pho
 After pairing your phone, open the Leader chat there and continue the conversation:
 
 - Send messages and read the Leader's replies and summaries;
-- Decide dispatch confirmation cards;
+- Decide dispatch confirmation cards, and review dispatch cards and task progress;
 - Open background tasks to see work the Leader is doing itself and work it delegated;
 - View, keep, cancel or complete scheduled reminders;
 - Start a voice call. Prerequisites are in [3.12 Voice calls with your assistant](/docs/3-12-assistant).
