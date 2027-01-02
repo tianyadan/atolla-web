@@ -1,17 +1,17 @@
 ## The problem: more AI subscriptions, more friction
 
-Many developers now pay for Claude, Codex and Cursor at once. Each is great on its own, but together:
+Many developers now use Claude, Codex and Cursor at once, and can add Pi as well. Each is great on its own, but together:
 
-- **Constant switching** — three terminals, three windows, and "which window was that task in?"
+- **Constant switching** — several terminals, several windows, and "which window was that task in?"
 - **Split context** — tools don't know about each other, so you re-explain everything.
 - **Hard to manage** — who is running, who is stuck, who is waiting for your approval?
 - **Away from the desk, out of control** — a long task needs a permission and just sits there.
 
 ## How Atolla helps
 
-### 1. One entry for three engines
+### 1. One entry for four engines
 
-Atolla supports Claude Code, Codex CLI and Cursor Agent. Each agent binds one engine, and every CLI's output becomes the same event stream — **no platform switching, no hunting for interruptions.** See [3.1](/docs/3-1-multi-engine).
+Atolla supports Claude Code, Codex CLI, Cursor Agent and Pi. Each agent binds one engine, and every CLI's output becomes the same event stream — **no platform switching, no hunting for interruptions.** See [3.1](/docs/3-1-multi-engine).
 
 ### 2. Deeply customizable agents
 
@@ -35,7 +35,7 @@ Engines, workspaces and platform data live on your computer; the relay you host 
 | --- | --- | --- |
 | Engines | Juggling terminals | One workspace for all |
 | Organization | Scattered sessions | A team of agents with roles and groups |
-| Collaboration | Copy and paste | `@` mentions, group chats, visual workflows |
+| Collaboration | Copy and paste | `@` mentions, group chats, per-agent collaboration |
 | Risk control | Per-tool settings | Unified gateway + approvals + audit |
 | Away from desk | Tasks stall | Phone approvals, Live Activity, Bark |
 | Data | Spread across tools | Local first, self-hosted relay |

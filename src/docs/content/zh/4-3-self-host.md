@@ -8,7 +8,7 @@
 | --- | --- |
 | Go | 1.22+（打包 Electron 桌面版需 1.26+） |
 | Node.js | 20+ |
-| 工作引擎 | `claude`、`codex`、`agent` 至少一个 |
+| 工作引擎 | `claude`、`codex`、`agent`、`pi` 至少一个 |
 | Docker | 仅在使用 MySQL 时需要 |
 
 ## 启动

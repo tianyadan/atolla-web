@@ -2,8 +2,8 @@
 
 | Who | Need | What changes |
 | --- | --- | --- |
-| Indie developers | Several AI subscriptions, each with a job | One workspace for three engines, each agent with its own folder |
-| Small team leads | Split work across "roles" in parallel | Talent Market roles, group chats, workflows |
+| Indie developers | Several AI subscriptions, each with a job | One workspace for four engines, each agent with its own folder |
+| Small team leads | Split work across "roles" in parallel | Talent Market roles, group chats, `@` mentions |
 | Ops / backend engineers | AI help with databases and servers, without accidents | Managed resources, gateway, approvals and audit |
 | People often away from the desk | Long tasks needing approval | Phone approvals, Live Activity, Bark |
 | Security-minded teams | Keep code off third-party platforms | Local execution, self-hosted relay, local SQLite |

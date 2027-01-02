@@ -16,15 +16,15 @@ In development — see [5.2](/docs/5-2-roadmap).
 
 ### Does Atolla charge for models?
 
-No model is bundled or resold. Agents use the engines signed in on your machine; costs and quotas belong to your own accounts.
+No model is bundled or resold. Agents use Claude Code, Codex CLI or Cursor Agent signed in on your machine, or Pi after you configure a provider; costs and quotas belong to your own accounts.
 
 ### The engine check passed but tasks stop?
 
 The check only finds the command. Look at usage windows under Settings → Engines for quota, network or credential issues.
 
-### Can I move an agent from Claude to Codex?
+### Can I move an agent from Claude to Codex or Pi?
 
-Yes, but the old session isn't converted; the new engine starts its own session.
+Yes. The same agent can switch among Claude Code, Codex, Cursor and Pi, but the old session isn't converted.
 
 ## Relay and mobile
 

@@ -36,7 +36,7 @@ export const DOC_GROUPS: DocGroup[] = [
     title: { zh: '快速开始', en: 'Getting started' },
     items: [
       item('2-1-install', ['下载与安装', 'macOS Apple 芯片版 v0.7.6 的安装、首次启动与运行目录。'], ['Download & install', 'Install the v0.7.6 macOS (Apple silicon) build and complete first launch.']),
-      item('2-2-engines', ['接入 AI 引擎', '安装并登录 Claude Code、Codex CLI 或 Cursor Agent。'], ['Connect an engine', 'Install and sign in to Claude Code, Codex CLI or Cursor Agent.']),
+      item('2-2-engines', ['接入 AI 引擎', '安装 Claude Code、Codex CLI、Cursor Agent 或 Pi，并完成登录或供应商配置。'], ['Connect an engine', 'Install Claude Code, Codex CLI, Cursor Agent or Pi, then sign in or configure a provider.']),
       item('2-3-relay-pairing', ['配置远程中继与移动端配对', '把中继部署到自己的服务器，并让手机绑定这台电脑。'], ['Relay & mobile pairing', 'Deploy the relay to your own server and pair your phone with this computer.']),
     ],
   },
@@ -44,9 +44,9 @@ export const DOC_GROUPS: DocGroup[] = [
     num: '3',
     title: { zh: '核心功能详解', en: 'Features' },
     items: [
-      item('3-1-multi-engine', ['多引擎统一编排', '三家引擎，一个入口：输出归一、会话独立、无需来回切换。'], ['Unified multi-engine', 'Three engines, one entry: normalized output, isolated sessions, no switching.']),
+      item('3-1-multi-engine', ['多引擎统一编排', '四家引擎，一个入口：输出归一、会话独立、无需来回切换。'], ['Unified multi-engine', 'Four engines, one entry: normalized output, isolated sessions, no switching.']),
       item('3-2-agents', ['数字员工、Lumi 灵动形象与技能商店', '招聘、定制、权限与技能：打造属于你的智能体。'], ['Agents, Lumi & skills', 'Hire, customize, scope and skill up your own agents.']),
-      item('3-3-collaboration', ['多员工协作：@ 委托、群聊与流程编排', '从一次性会签到多角色讨论，再到可视化 DAG 流程。'], ['Multi-agent collaboration', 'From quick @ mentions to group chats and visual DAG workflows.']),
+      item('3-3-collaboration', ['多员工协作：@ 委托、群聊与智能协作', '从一次性会签到多角色讨论，再到员工设置里的子任务派发。'], ['Multi-agent collaboration', 'From quick @ mentions to group chats and per-agent subtask dispatch.']),
       item('3-4-relay', ['跨端同步与自托管中继', '电脑只出站、中继只缓存、手机随时查看与继续。'], ['Cross-device sync & relay', 'Outbound-only computer, cache-only relay, phone always in the loop.']),
       item('3-5-approval', ['远程审批与安全护栏', '权限网关五道关卡，危险操作先问你再执行。'], ['Remote approval & guardrails', 'A five-stage permission gateway: risky actions ask you first.']),
       item('3-6-conversation', ['对话、任务规划、队列与引导', 'SSE 流式执行、结构化任务规划、打断优先、持久化队列与运行中引导。'], ['Conversations, plans, queue & steering', 'Streaming runs, structured task plans, interrupt-first, a persistent queue, and steering a running task.']),

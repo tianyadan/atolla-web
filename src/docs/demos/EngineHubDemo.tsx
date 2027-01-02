@@ -9,6 +9,7 @@ const FORMAT: Record<EngineId, string> = {
   claude: 'stream-json + hooks',
   codex: 'exec --json + resume',
   cursor: 'agent JSON + resume',
+  pi: 'RPC + session',
 }
 
 const EVENTS: Array<{ engine: EngineId; kind: Kind; agent: { zh: string; en: string }; zh: string; en: string }> = [
@@ -18,6 +19,7 @@ const EVENTS: Array<{ engine: EngineId; kind: Kind; agent: { zh: string; en: str
   { engine: 'codex', kind: 'command', agent: { zh: '陆景行 · Go 后端', en: 'Lu · Go backend' }, zh: 'go test ./... 已授权', en: 'go test ./... approved' },
   { engine: 'claude', kind: 'text', agent: { zh: '林晓晴 · 产品', en: 'Lin · PM' }, zh: '验收标准已更新到需求文档', en: 'Acceptance criteria updated' },
   { engine: 'cursor', kind: 'usage', agent: { zh: '沈清禾 · 前端', en: 'Shen · Frontend' }, zh: '上下文用量 38%', en: 'Context usage 38%' },
+  { engine: 'pi', kind: 'text', agent: { zh: '韩予澈 · 运维', en: 'Han · Ops' }, zh: '健康检查已完成', en: 'Health check finished' },
 ]
 
 const KIND_LABEL: Record<Kind, { zh: string; en: string }> = {
@@ -28,7 +30,7 @@ const KIND_LABEL: Record<Kind, { zh: string; en: string }> = {
   plan: { zh: '规划', en: 'plan' },
 }
 
-const ORDER: EngineId[] = ['claude', 'codex', 'cursor']
+const ORDER: EngineId[] = ['claude', 'codex', 'cursor', 'pi']
 
 export default function EngineHubDemo() {
   const zh = useZh()
@@ -56,7 +58,7 @@ export default function EngineHubDemo() {
       }
       caption={
         zh
-          ? '三种 CLI 的输出格式各不相同；Atolla 的适配器把它们归一为文本、工具、命令、用量与规划事件，进入同一条时间线。'
+          ? '四家 CLI 的输出格式各不相同；Atolla 的适配器把它们归一为文本、工具、命令、用量与规划事件，进入同一条时间线。'
           : 'Each CLI speaks its own format; Atolla adapters normalize them into text, tool, command, usage and plan events on one timeline.'
       }
     >
@@ -66,7 +68,7 @@ export default function EngineHubDemo() {
 }
 
 function Before({ t, zh }: { t: number; zh: boolean }) {
-  const focus = ORDER[t % 3]
+  const focus = ORDER[t % ORDER.length]
   return (
     <div className="eh-before">
       <div className="eh-stack">
@@ -86,7 +88,7 @@ function Before({ t, zh }: { t: number; zh: boolean }) {
       </div>
       <ul className="eh-pains">
         <li><b>{t}</b>{zh ? ' 次窗口切换' : ' window switches'}</li>
-        <li>{zh ? '三套登录、三份额度、三种输出格式' : 'Three logins, three quotas, three formats'}</li>
+        <li>{zh ? '多套登录、多份额度、多种输出格式' : 'Several logins, several quotas, several formats'}</li>
         <li>{zh ? '谁在跑、谁在等授权，只能逐个窗口去看' : 'Who is running or waiting? Check every window'}</li>
       </ul>
     </div>

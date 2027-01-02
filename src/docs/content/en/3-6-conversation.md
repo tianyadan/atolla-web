@@ -74,7 +74,7 @@ If you send a message while the agent is busy, the app says a task is running an
 
 - Paste, drop or pick images and preview them before sending — **up to 6 per message**;
 - Images are compressed and stored locally, optionally synced to OSS;
-- Claude receives multimodal attachments directly; Codex / Cursor get readable workspace paths;
+- Claude receives multimodal attachments directly; Pi does the same when the model supports images; Codex / Cursor get readable workspace paths;
 - Local image paths in Codex / Cursor answers render only from your home or workspace allowlist, never from `.ssh`, `.aws` or Keychains.
 
 ## The timeline

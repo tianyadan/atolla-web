@@ -4,13 +4,12 @@ Give your Leader a concrete goal such as “Fix sign-in and add a regression tes
 
 You can also [call the Leader](/docs/3-12-assistant) to add instructions by voice.
 
-## Three ways to collaborate
+## Ways to collaborate
 
 | Mode | Best for | Execution | Timeline |
 | --- | --- | --- | --- |
 | `@` mention | Quick sign-offs and opinions | Named agents run **in parallel** | Results return to the caller's chat |
 | Group chat | Ongoing multi-role discussion | Host-led, members speak **in turn** | One shared group timeline |
-| Workflow | Reusable multi-step projects | Visual DAG with parallel and review | Each node has its own session |
 
 <!-- demo:collab -->
 
@@ -43,22 +42,10 @@ Put **3 to 5** agents in a group; the host opens the discussion:
 > [!TIP]
 > Speaking in turn avoids interleaved writes. The group timeline never overwrites members' one-on-one chats.
 
-## Workflows
+## Collaboration
 
-Workflows chain agents on a visual canvas:
+Each regular agent's settings include **Collaboration**. When it is on, the agent can hand at least two independent, checkable subtasks to helper agents, keep working on the rest, then verify and summarize.
 
-| Node | Purpose |
-| --- | --- |
-| Start | The task prompt for this run |
-| Agent | Runs an existing agent in its own session |
-| Parallel / Merge | Fan out; merge waits for all predecessors |
-| Condition | Expression branches on upstream output (`==`, `!=`, `>=`, `contains`, `and` / `or`) |
-| Human Review | Run waits for you to approve, reject or abort |
-| End | Finish |
-
-- Nodes reference existing agents — **no copied config** — and reuse the same execution, permission and audit path;
-- **One main task per agent at a time**; busy agents show what occupies them;
-- Rejection restarts from a chosen node as a **new attempt** (history kept);
-- Retry from the failed node: valid predecessors aren't rerun, only failed parallel branches retry;
-- Runs unfinished at restart are marked `interrupted`, distinct from failed or stopped;
-- Finished nodes write a summary into the agent's memory for later recall.
+- Helpers stay inside the main task's permissions and cannot delegate further;
+- Simple questions, single edits and tightly dependent steps stay with the original agent;
+- The Leader does not have this setting.

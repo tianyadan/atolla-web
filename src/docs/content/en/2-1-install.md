@@ -4,7 +4,7 @@
 | --- | --- |
 | OS | macOS on **Apple silicon (arm64)** |
 | Package | `Atolla-0.7.6-mac-arm64.dmg` |
-| Engine | At least one of `claude`, `codex` or `agent` (see [2.2](/docs/2-2-engines)) |
+| Engine | At least one of `claude`, `codex`, `agent` or `pi` (see [2.2](/docs/2-2-engines)) |
 | Windows / Linux | In development |
 
 > [!WARNING]
@@ -24,7 +24,7 @@ Or use the "Download" button at the top of the website.
 ## First launch
 
 1. The bundled Go backend starts, reads config and runs migrations.
-2. **Engine check** — looks for `claude`, `codex` and `agent`. Missing engines get version-locked install commands (with China mirror variants).
+2. **Engine check** — looks for `claude`, `codex`, `agent` and `pi`. Missing engines get install commands (with China mirror variants).
 3. **Create an admin** — the first run asks for an admin account; later runs restore your session and recent agent chat.
 4. Open the workspace and hire your first agent from the Talent Market.
 

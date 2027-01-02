@@ -3,7 +3,7 @@ import OrbitAvatar from '../../avatar/OrbitAvatar'
 import { DemoFrame, ReplayButton, Seg } from './shared'
 import { useInView, useZh } from './hooks'
 
-type Tab = 'mention' | 'group' | 'flow'
+type Tab = 'mention' | 'group'
 
 const P = {
   pm: { zh: '林晓晴', en: 'Lin', roleZh: '产品经理', roleEn: 'PM', color: 'purple' },
@@ -42,7 +42,6 @@ export default function CollabDemo() {
             options={[
               { value: 'mention', label: zh ? '@ 委托' : '@ mention' },
               { value: 'group', label: zh ? '群聊' : 'Group chat' },
-              { value: 'flow', label: zh ? '流程编排' : 'Workflow' },
             ]}
           />
           <ReplayButton onClick={() => setRun((r) => r + 1)} />
@@ -51,15 +50,12 @@ export default function CollabDemo() {
       caption={
         tab === 'mention'
           ? zh ? '@ 委托：被点名的员工各自用自己的引擎、工作区和权限并行执行，结果写回发起人的对话。' : '@ mention: each named agent runs in parallel with its own engine, workspace and permissions; results return to the caller.'
-          : tab === 'group'
-            ? zh ? '群聊：3–5 名员工共享一条时间线，群主给出议题与顺序，成员串行发言，避免互相抢写。' : 'Group chat: 3–5 agents share one timeline; the host sets the agenda and members speak in turn.'
-            : zh ? '流程编排：节点引用现有员工，支持并行、合并与人工审核；驳回会从指定节点开启新一轮尝试。' : 'Workflow: nodes reference existing agents, with parallel, merge and human review; a rejection restarts from a chosen node.'
+          : zh ? '群聊：3–5 名员工共享一条时间线，群主给出议题与顺序，成员串行发言，避免互相抢写。' : 'Group chat: 3–5 agents share one timeline; the host sets the agenda and members speak in turn.'
       }
     >
       <div ref={ref} className="cb">
         {tab === 'mention' && <Mention key={`m${run}`} zh={zh} running={inView} />}
         {tab === 'group' && <Group key={`g${run}`} zh={zh} running={inView} />}
-        {tab === 'flow' && <Flow key={`f${run}`} zh={zh} running={inView} />}
       </div>
     </DemoFrame>
   )
@@ -141,68 +137,6 @@ function Group({ zh, running }: { zh: boolean; running: boolean }) {
             <span className="cb-typing" aria-hidden="true"><i /><i /><i /></span>
           </div>
         )}
-      </div>
-    </div>
-  )
-}
-
-type FNode = { id: string; zh: string; en: string; kind: 'start' | 'agent' | 'review' | 'end' | 'gate'; who?: PId }
-const FLOW_NODES: FNode[][] = [
-  [{ id: 'start', zh: '开始', en: 'Start', kind: 'start' }],
-  [{ id: 'pm', zh: '需求拆解', en: 'Spec', kind: 'agent', who: 'pm' }],
-  [
-    { id: 'fe', zh: '前端实现', en: 'Frontend', kind: 'agent', who: 'fe' },
-    { id: 'go', zh: '后端实现', en: 'Backend', kind: 'agent', who: 'go' },
-  ],
-  [{ id: 'merge', zh: '合并', en: 'Merge', kind: 'gate' }],
-  [{ id: 'review', zh: '人工审核', en: 'Human review', kind: 'review' }],
-  [{ id: 'end', zh: '结束', en: 'End', kind: 'end' }],
-]
-
-function Flow({ zh, running }: { zh: boolean; running: boolean }) {
-  // 列索引推进；到人工审核（4）时暂停等待用户
-  const [col, setCol] = useTimeline(4, 1100, running)
-  const [decision, setDecision] = useState<'pending' | 'approved' | 'rejected'>('pending')
-  const [attempt, setAttempt] = useState(1)
-  const reached = decision === 'approved' ? 5 : col
-  const status = (c: number) => (c < reached ? 'done' : c === reached ? 'run' : 'idle')
-
-  const approve = () => setDecision('approved')
-  const reject = () => {
-    setDecision('rejected')
-    window.setTimeout(() => {
-      setAttempt((a) => a + 1)
-      setDecision('pending')
-      setCol(2)
-    }, 700)
-  }
-
-  return (
-    <div className="cb-flow">
-      <div className="cb-dag">
-        {FLOW_NODES.map((colNodes, c) => (
-          <div key={c} className="cb-dag__col">
-            {colNodes.map((n) => (
-              <div key={n.id} className={`cb-node cb-node--${n.kind} is-${status(c)}`}>
-                {n.who ? <Avatar id={n.who} size={22} state={status(c) === 'run' ? 'working' : 'idle'} /> : <span className="cb-node__dot" />}
-                <span>{zh ? n.zh : n.en}</span>
-                {n.id === 'fe' || n.id === 'go' ? attempt > 1 && <em>#{attempt}</em> : null}
-              </div>
-            ))}
-          </div>
-        ))}
-      </div>
-      <div className="cb-flow__foot">
-        {reached === 4 && decision === 'pending' && (
-          <>
-            <span>{zh ? 'Run 进入 waiting，等待你的审核' : 'Run is waiting for your review'}</span>
-            <button type="button" className="dm-btn" onClick={reject}>{zh ? '驳回 → 回到实现' : 'Reject → back to build'}</button>
-            <button type="button" className="dm-btn dm-btn--primary" onClick={approve}>{zh ? '通过' : 'Approve'}</button>
-          </>
-        )}
-        {decision === 'rejected' && <span>{zh ? '已驳回：从实现节点开启新一轮尝试…' : 'Rejected: starting a new attempt from build…'}</span>}
-        {decision === 'approved' && <span className="cb-ok">{zh ? '✓ Run 成功，节点产出已写入员工记忆' : '✓ Run succeeded; node outputs saved to agent memory'}</span>}
-        {reached < 4 && <span>{zh ? '并行分支同时执行，合并节点等待全部成功' : 'Parallel branches run together; merge waits for all'}</span>}
       </div>
     </div>
   )
