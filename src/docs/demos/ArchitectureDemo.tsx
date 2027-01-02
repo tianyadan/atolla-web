@@ -12,7 +12,7 @@ const NODES: Record<NodeId, { zh: [string, string]; en: [string, string]; icon: 
   desktop: { zh: ['桌面端界面', 'Electron · React'], en: ['Desktop UI', 'Electron · React'], icon: 'window' },
   backend: { zh: ['Atolla 后端', 'Go · Gin · 权限网关'], en: ['Atolla backend', 'Go · Gin · gateway'], icon: 'core' },
   db: { zh: ['平台数据', 'SQLite（默认）/ MySQL'], en: ['Platform data', 'SQLite (default) / MySQL'], icon: 'db' },
-  engines: { zh: ['本机引擎', 'claude · codex · agent'], en: ['Local engines', 'claude · codex · agent'], icon: 'cpu' },
+  engines: { zh: ['本机引擎', 'claude · codex · agent · pi'], en: ['Local engines', 'claude · codex · agent · pi'], icon: 'cpu' },
   workspace: { zh: ['工作区', '授权目录 · 本机文件'], en: ['Workspace', 'Scoped folders · local files'], icon: 'folder' },
 }
 
@@ -30,16 +30,16 @@ const DETAIL: Record<NodeId, { zh: string[]; en: string[] }> = {
     en: ['The Electron app starts the bundled Go backend and reuses the React workspace.', 'Streaming chat, agent management, skills, approvals and settings live here.', 'Currently shipped for macOS on Apple silicon.'],
   },
   backend: {
-    zh: ['agent 适配器把三种 CLI 输出归一为统一事件，通过 SSE 推给界面。', '权限网关（Hard Deny → 员工策略 → 只读规则 → 会话授权 → JEV）决定 ALLOW / DENY / REVIEW。', 'RemoteBridge 负责注册、心跳、长轮询领取指令和推送镜像。'],
-    en: ['Engine adapters normalize three CLIs into one event stream, pushed over SSE.', 'The permission gateway (Hard Deny → policy → read-only → session grant → JEV) returns ALLOW / DENY / REVIEW.', 'RemoteBridge registers, heartbeats, long-polls for commands and pushes mirrors.'],
+    zh: ['agent 适配器把四家 CLI 输出归一为统一事件，通过 SSE 推给界面。', '权限网关（Hard Deny → 员工策略 → 只读规则 → 会话授权 → JEV）决定 ALLOW / DENY / REVIEW。', 'RemoteBridge 负责注册、心跳、长轮询领取指令和推送镜像。'],
+    en: ['Engine adapters normalize four CLIs into one event stream, pushed over SSE.', 'The permission gateway (Hard Deny → policy → read-only → session grant → JEV) returns ALLOW / DENY / REVIEW.', 'RemoteBridge registers, heartbeats, long-polls for commands and pushes mirrors.'],
   },
   db: {
     zh: ['默认 SQLite，免 Docker；需要时可在设置页验证并迁移到 MySQL。', '保存员工、对话、消息、审批、任务队列与命令审计。', '桌面版数据库位于 ~/Library/Application Support/Atolla/data/atolla.db。'],
     en: ['SQLite by default, no Docker; migrate to MySQL from settings when needed.', 'Stores agents, conversations, messages, approvals, the queue and audits.', 'Desktop DB: ~/Library/Application Support/Atolla/data/atolla.db.'],
   },
   engines: {
-    zh: ['Atolla 不内置模型，调用你电脑上已登录的 Claude Code、Codex CLI、Cursor Agent。', '每位数字员工绑定一种引擎，引擎原生 Session 通过 engine_session_id 续接。', '订阅与额度属于你自己的账号，Atolla 只读取用量用于展示。'],
-    en: ['Atolla ships no model; it drives the Claude Code, Codex CLI and Cursor Agent you are already signed in to.', 'Each agent binds one engine; native sessions resume via engine_session_id.', 'Subscriptions stay in your own accounts; Atolla only reads usage for display.'],
+    zh: ['Atolla 不内置模型，调用你电脑上已登录的 Claude Code、Codex CLI、Cursor Agent，或已配置供应商的 Pi。', '每位数字员工绑定一种引擎，引擎原生 Session 通过 engine_session_id 续接。', '订阅与额度属于你自己的账号，Atolla 只读取用量用于展示。'],
+    en: ['Atolla ships no model; it drives Claude Code, Codex CLI or Cursor Agent you are already signed in to, or Pi after you configure a provider.', 'Each agent binds one engine; native sessions resume via engine_session_id.', 'Subscriptions stay in your own accounts; Atolla only reads usage for display.'],
   },
   workspace: {
     zh: ['引擎进程以员工的工作区作为 cwd，在你授权的目录中读写。', '开启「限制工作区」时，路径会规范化（处理 .. 与符号链接）后再做越界检查。', '文件始终留在本机，不会同步到中继。'],

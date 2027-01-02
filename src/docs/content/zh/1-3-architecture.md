@@ -11,7 +11,7 @@ Atolla 采用「**本机为核心、中继做桥梁、多端做入口**」的架
 | 桌面端 | Electron + React（Vite） | 启动内置后端，提供对话、员工管理、技能、审批与设置界面 |
 | 本机后端 | Go（Gin） | 引擎适配、权限网关、任务队列、对话持久化、RemoteBridge |
 | 平台数据 | SQLite（默认）/ MySQL 8（可选） | 员工、对话、消息、审批、队列与命令审计 |
-| 工作引擎 | 本机 CLI | `claude`、`codex`、`agent`，在工作区内执行任务 |
+| 工作引擎 | 本机 CLI | `claude`、`codex`、`agent`、`pi`，在工作区内执行任务 |
 | 远程中继 | Node.js + TypeScript + SQLite（Express） | 实例注册、指令信箱、缓存镜像、设备会话 |
 | 移动端 | iOS App | 查看与继续对话、任务与审批、iOS 灵动岛 |
 | macOS 灵动岛 | SwiftUI | 常驻胶囊，展示四态优先级与任务步骤 |

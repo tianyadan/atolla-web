@@ -35,6 +35,7 @@ export const ENGINE_META = {
   claude: { name: 'Claude', bin: 'claude', logo: '/engine-logos/claude.svg', color: '#d97757' },
   codex: { name: 'Codex', bin: 'codex', logo: '/engine-logos/codex.svg', color: '#10a37f' },
   cursor: { name: 'Cursor', bin: 'agent', logo: '/engine-logos/cursor.svg', color: '#6b7280' },
+  pi: { name: 'Pi', bin: 'pi', logo: '/engine-logos/pi.svg', color: '#594fc7' },
 } as const
 
 export type EngineId = keyof typeof ENGINE_META

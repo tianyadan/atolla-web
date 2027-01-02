@@ -33,7 +33,6 @@ From the product design docs — **not committed release dates**:
 - **Windows and Linux desktop** — in development.
 - **Encrypted LAN direct** — self-signed TLS with app certificate pinning, no purchased certificate needed.
 - **Relay** — optional TLS, multiple users, per-agent access control; outbound WebSocket instead of long-polling.
-- **Workflows** — AI-judged conditions and resumable runs are reserved in the data model.
 
 > [!TIP]
 > Follow releases at `https://github.com/tianyadan/Atolla/releases`.

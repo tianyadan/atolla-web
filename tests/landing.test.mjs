@@ -71,6 +71,13 @@ test('the homepage preserves original anchors, documents and local media', () =>
     }
   }
   assertDesktopDownloadLinks()
+  const engineRow = query('#engines')
+  assert.match(engineRow.textContent, /Claude Code/)
+  assert.match(engineRow.textContent, /Codex/)
+  assert.match(engineRow.textContent, /Cursor/)
+  assert.match(engineRow.textContent, /Pi/)
+  assert.equal(engineRow.querySelectorAll('img').length, 4)
+  assert.ok(existsSync('public/engine-logos/pi.svg'))
   for (const image of document.querySelectorAll('img')) {
     const pathname = new URL(image.src).pathname
     assert.ok(existsSync('public' + pathname) || existsSync('.' + pathname), pathname)

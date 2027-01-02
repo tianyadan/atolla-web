@@ -59,7 +59,7 @@
 .hero-character .skin > img { opacity: 0 }
 .engine-switchboard { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 44px 0; border-bottom: 1px solid var(--line-strong) }
 .engine-switchboard ul, .engine-switchboard li { display: flex; align-items: center }
-.engine-switchboard ul { gap: clamp(32px, 6vw, 100px) }
+.engine-switchboard ul { gap: clamp(20px, 4.2vw, 72px) }
 .engine-switchboard li { gap: .55em; color: #d6d8df; font-size: clamp(17px, 1.65vw, 25px); font-weight: 550; letter-spacing: -.025em }
 .engine-switchboard img { width: 1.35em; height: 1.35em; object-fit: contain }
 .hero-story:lang(en) h1 { font-size: clamp(41px, 4.64vw, 80px) }

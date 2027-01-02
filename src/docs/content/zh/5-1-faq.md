@@ -16,15 +16,15 @@
 
 ### Atolla 收取模型费用吗？
 
-Atolla 不内置模型，也不代购订阅。数字员工调用的是你本机已登录的 Claude Code、Codex CLI 或 Cursor Agent，费用与额度由你在各引擎服务商处的账号决定。
+Atolla 不内置模型，也不代购订阅。数字员工调用的是你本机已登录的 Claude Code、Codex CLI、Cursor Agent，或已配置供应商的 Pi，费用与额度由你在各引擎服务商处的账号决定。
 
 ### 引擎检测通过了，任务还是中断？
 
 检测通过只代表命令可以找到。请在「设置 → 工作引擎」查看用量窗口，判断是否是订阅额度、网络或凭据问题。
 
-### 能把一个员工从 Claude 换成 Codex 吗？
+### 能把一个员工从 Claude 换成 Codex 或 Pi 吗？
 
-可以修改员工的引擎，但原引擎的 Session 不会转换成新引擎的 Session，新的对话会从新引擎的会话开始。
+可以。同一位员工可以在 Claude Code、Codex、Cursor 和 Pi 之间切换，但原引擎的 Session 不会转换成新引擎的 Session。
 
 ## 中继与手机
 

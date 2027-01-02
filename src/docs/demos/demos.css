@@ -462,7 +462,7 @@
 
 .eh-stack {
   position: relative;
-  height: 210px;
+  height: 248px;
 }
 
 .eh-term {
@@ -1257,113 +1257,6 @@
     transform: translateY(-3px);
     opacity: 0.4;
   }
-}
-
-.cb-dag {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  overflow-x: auto;
-  padding: 0.5rem 0.1rem 0.75rem;
-}
-
-.cb-dag__col {
-  position: relative;
-  display: grid;
-  gap: 0.5rem;
-  flex-shrink: 0;
-}
-
-.cb-dag__col + .cb-dag__col::before {
-  content: '';
-  position: absolute;
-  left: -0.75rem;
-  top: 50%;
-  width: 0.75rem;
-  height: 2px;
-  background: rgba(15, 23, 42, 0.15);
-}
-
-.cb-node {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.45rem 0.6rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 0.6rem;
-  background: #fff;
-  font-size: 0.74rem;
-  white-space: nowrap;
-  color: var(--ink-faint);
-  transition: all 0.3s ease;
-}
-
-.cb-node em {
-  font-size: 0.62rem;
-  font-style: normal;
-  color: #b45309;
-}
-
-.cb-node__dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: rgba(15, 23, 42, 0.2);
-}
-
-.cb-node--review .cb-node__dot {
-  border-radius: 2px;
-  transform: rotate(45deg);
-}
-
-.cb-node.is-run {
-  border-color: rgba(14, 138, 152, 0.6);
-  box-shadow: 0 0 0 3px rgba(14, 138, 152, 0.12);
-  color: var(--ink);
-}
-
-.cb-node.is-run .cb-node__dot {
-  background: var(--accent);
-}
-
-.cb-node--review.is-run {
-  border-color: rgba(217, 119, 6, 0.6);
-  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.12);
-}
-
-.cb-node--review.is-run .cb-node__dot {
-  background: #d97706;
-}
-
-.cb-node.is-done {
-  border-color: rgba(34, 197, 94, 0.45);
-  color: var(--ink);
-}
-
-.cb-node.is-done .cb-node__dot {
-  background: #22c55e;
-}
-
-.cb-flow__foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 2.4rem;
-  padding: 0.5rem 0.7rem;
-  border: 1px solid var(--line);
-  border-radius: 0.7rem;
-  background: #fff;
-  font-size: 0.76rem;
-  color: var(--ink-muted);
-}
-
-.cb-flow__foot > span {
-  flex: 1 1 12rem;
-}
-
-.cb-ok {
-  color: #15803d;
 }
 
 /* ———— 5. 中继 ———— */

@@ -7,6 +7,7 @@ const engines = [
   { logo: 'claude', name: 'Claude Code' },
   { logo: 'codex', name: 'Codex' },
   { logo: 'cursor', name: 'Cursor' },
+  { logo: 'pi', name: 'Pi' },
 ]
 
 export default function Hero(props: DesktopPreviewProps) {

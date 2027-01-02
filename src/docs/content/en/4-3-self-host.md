@@ -8,7 +8,7 @@ Developers **with the Atolla source**. Everyone else should use the [macOS app](
 | --- | --- |
 | Go | 1.22+ (1.26+ to package the Electron app) |
 | Node.js | 20+ |
-| Engines | At least one of `claude`, `codex`, `agent` |
+| Engines | At least one of `claude`, `codex`, `agent`, `pi` |
 | Docker | Only for MySQL |
 
 ## Start

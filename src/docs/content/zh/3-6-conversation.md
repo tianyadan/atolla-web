@@ -76,7 +76,7 @@ queued → running → done / failed
 
 - 支持粘贴、拖入或选择图片，发送前可以预览、放大或删除；**单次最多 6 张**；
 - 图片会在本地压缩保存，配置 OSS 后可同步为远程可访问地址；
-- Claude 直接接收多模态附件；Codex / Cursor 优先通过工作区可读路径传递；
+- Claude 直接接收多模态附件；Pi 在模型支持图片时直接接收；Codex / Cursor 优先通过工作区可读路径传递；
 - Codex / Cursor 回答中的本机图片路径会在主目录或工作区白名单内解析回显，并拒绝 `.ssh`、`.aws`、Keychains 等敏感目录。
 
 ## 对话时间线

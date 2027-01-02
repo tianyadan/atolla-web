@@ -1,6 +1,6 @@
 ## In one sentence
 
-**Atolla is a "digital employee" platform that runs on your own computer.** It wraps the Claude Code, Codex CLI or Cursor Agent you are already signed in to into agents with a name, a role, a workspace, permissions and skills. They work inside folders you allow — and anything risky, like writing files, going online or deleting, asks you first.
+**Atolla is a "digital employee" platform that runs on your own computer.** It wraps Claude Code, Codex CLI or Cursor Agent you are already signed in to, or Pi after you install it and configure a provider, into agents with a name, a role, a workspace, permissions and skills. They work inside folders you allow — and anything risky, like writing files, going online or deleting, asks you first.
 
 > [!NOTE]
 > These docs are written for Atolla desktop **v0.7.6**. Every capability described here comes from the product source and its built-in manual.
@@ -9,7 +9,7 @@
 
 | Common assumption | Reality |
 | --- | --- |
-| Atolla ships its own model | **It does not.** Agents drive the Claude Code, Codex CLI or Cursor Agent already signed in on your machine. |
+| Atolla ships its own model | **It does not.** Agents drive Claude Code, Codex CLI or Cursor Agent already signed in on your machine, or Pi after you configure a provider. |
 | Atolla buys or manages my subscriptions | No. Accounts, plans and quotas stay yours; Atolla only reads usage for display. |
 | Agents run in the cloud | No. Engines and workspaces always run on your computer; the relay only forwards and caches. |
 | The mobile app is a separate system | No. Your phone works with **the same agents and chats on the same computer** through the relay. |
@@ -19,7 +19,7 @@
 | Concept | Meaning |
 | --- | --- |
 | **Agent** (digital employee) | A wrapped local AI engine with a name, role, animated Lumi avatar, workspace, permission policy and skills. |
-| **Engine** | The CLI behind an agent: `claude` (Claude Code), `codex` (Codex CLI) or `agent` (Cursor Agent). |
+| **Engine** | The CLI behind an agent: `claude` (Claude Code), `codex` (Codex CLI), `agent` (Cursor Agent) or `pi` (Pi). |
 | **Workspace** | The agent's default folder. You can restrict the agent to read and write only inside it. |
 | **Conversation** | Each agent has its own chats, streamed live over SSE. |
 | **Permission gateway** | The single checkpoint for every tool action: allow, deny or ask you. |

@@ -30,10 +30,6 @@ Future tasks get a compact memory summary
 
 A memory can be claimed by **one agent**; claiming never restores the source's sessions, files, skills or permissions; only the information types you choose are extracted; failures must be retried explicitly.
 
-## Workflow memory
-
-Finished [workflow](/docs/3-3-collaboration) agent nodes write a summary of responsibilities, outputs and decisions; everyday chats recall a few relevant summaries instead of merging full workflow transcripts.
-
 ## Boundaries
 
 Memory is isolated by **instance → agent → conversation**. Queries use entity IDs, never display names; agents don't share full histories by default; missing objects lead to clear guidance, never silent switching.

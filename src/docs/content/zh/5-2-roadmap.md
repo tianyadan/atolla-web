@@ -33,7 +33,6 @@
 - **Windows 与 Linux 桌面版**：当前正在开发中。
 - **局域网直连加密**：设计中预留了升级为自签名 TLS + App 证书指纹固定的方案，无需购买证书。
 - **中继能力扩展**：可选 TLS、多用户与按员工的访问控制；以出站 WebSocket 替代长轮询以降低延迟。
-- **流程编排增强**：条件节点的 AI 判定、断点续跑等能力已在数据结构中预留。
 
 > [!TIP]
 > 想第一时间获取新版本，可以关注 GitHub Releases：`https://github.com/tianyadan/Atolla/releases`。

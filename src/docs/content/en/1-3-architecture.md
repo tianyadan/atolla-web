@@ -11,7 +11,7 @@ Atolla is **local at the core, bridged by a relay, reachable from every device**
 | Desktop app | Electron + React (Vite) | Starts the backend; chat, agents, skills, approvals, settings |
 | Local backend | Go (Gin) | Engine adapters, gateway, queue, persistence, RemoteBridge |
 | Platform data | SQLite (default) / MySQL 8 (optional) | Agents, chats, messages, approvals, queue, audits |
-| Engines | Local CLIs | `claude`, `codex`, `agent`, working inside workspaces |
+| Engines | Local CLIs | `claude`, `codex`, `agent`, `pi`, working inside workspaces |
 | Remote relay | Node.js + TypeScript + SQLite (Express) | Instance registry, command mailbox, cache mirrors, device sessions |
 | Mobile | iOS app | Chats, tasks, approvals, Live Activity |
 | macOS island | SwiftUI | Always-on capsule with four-state priority and task steps |
